@@ -169,12 +169,16 @@
   .qty{ font-weight: 700; color: var(--enlace); }
   td.hecho{ background: var(--cobalto-claro); }
   td.entra{ background: var(--azafran-claro); }
-  td.active{ background: var(--azafran); color: #14203a; font-weight: 700; }
+  td.active{ background: var(--azafran); color: #14203a; }   /* sin negrita: ensancharía el texto y la tabla crecería */
 
   .notes{ max-width: 75ch; margin: 34px 0 0; }
   .notes h2{ margin: 0 0 10px; font-size: 1.625rem; font-weight: 700; }
   .notes ul{ margin: 0; padding: 0; list-style: none; }
   .notes li{ padding: 12px 0; border-top: 2px solid var(--junta); }
+  .ayuda{ margin: -8px 0 20px; }
+  .ayuda a{ display: inline-block; padding: 8px 0; font-weight: 700; }
+  .guia summary{ padding: 12px 0; border-top: 2px solid var(--junta); color: var(--enlace); font-weight: 700; cursor: pointer; }
+  .guia h3{ margin: 22px 0 8px; font-size: 1.125rem; }
 
   /* El paso actual, siempre a la vista: en el móvil no hay que perseguir la tabla */
   .nav{
@@ -218,7 +222,7 @@
   }
   @media (prefers-reduced-motion: reduce){ *{ transition: none !important; } }
   @media print{
-    .nav, .back, .zoom, .servings button{ display: none; }
+    .nav, .back, .ayuda, .guia, .zoom, .servings button{ display: none; }
     body{ padding: 0; }
     table{ width: 100%; font-size: .8rem; }
     td.active, td.hecho, td.entra{ background: none; }
@@ -243,6 +247,8 @@
   <div><dt>Alérgenos</dt><dd>Huevo, Lácteos</dd></div>
 </dl>
 <!-- FIN FICHA -->
+
+<p class="ayuda"><a href="#guia" id="guiaBtn">¿Primera vez en la cocina? Fuegos, medidas y palabras, explicados ↓</a></p>
 
 <div class="mandos">
 <!-- RACIONES -->
@@ -298,6 +304,47 @@
 
 <!-- NOTAS -->
 <!-- FIN NOTAS -->
+
+<details class="notes guia" id="guia">
+  <summary>Guía rápida: fuegos, medidas y palabras</summary>
+
+  <h3>Fuegos, en una placa de 1 a 9</h3>
+  <ul>
+    <li><strong>Suave (2–3):</strong> alguna burbuja suelta. Lo que se fríe apenas suena.</li>
+    <li><strong>Medio-suave (4) y medio (5–6):</strong> hervor tranquilo y constante. Chisporrotea sin salpicar.</li>
+    <li><strong>Medio-fuerte (7) y fuerte (8–9):</strong> hierve a borbotones. Chisporrotea con ganas en cuanto cae algo.</li>
+    <li><strong>Si el aceite humea,</strong> te has pasado: aparta la sartén y baja el fuego. Cada placa es un mundo, así que manda más lo que ves que el número o el reloj.</li>
+  </ul>
+
+  <h3>Medidas</h3>
+  <ul>
+    <li><strong>1 cda</strong> es una cucharada sopera, 15 ml. <strong>1 cdta</strong> es una cucharadita de té, 5 ml. <em>Rasa</em> es sin montaña: pasa un cuchillo por encima.</li>
+    <li><strong>1 pizca</strong> es lo que coges entre dos dedos: unos 0,3 g de sal, o unas 20 hebras de azafrán.</li>
+    <li><strong>AOVE</strong> es aceite de oliva virgen extra.</li>
+    <li><strong>Tolerancias:</strong> en un guiso, un 10 % más o menos de verdura no se nota. En pan y repostería sí: usa báscula.</li>
+    <li><strong>Un punto salado:</strong> el caldo de un arroz tiene que saber algo más salado de lo que te gustaría en una sopa, porque el arroz no lleva sal y la absorbe.</li>
+  </ul>
+
+  <h3>Palabras</h3>
+  <ul>
+    <li><strong>Picar fino:</strong> trocitos de 3–5 mm. <strong>Laminar:</strong> láminas de unos 2 mm. <strong>Juliana:</strong> tiras de unos 3 mm de ancho.</li>
+    <li><strong>Rallar un tomate:</strong> se corta por la mitad y se frota la parte cortada contra un rallador grueso, hasta que solo queda la piel en la mano. La piel se tira.</li>
+    <li><strong>Pochar:</strong> cocinar en aceite sin que se dore, hasta que esté blando y transparente. <strong>Sofreír:</strong> lo mismo con algo más de fuego, hasta que pierde el agua.</li>
+    <li><strong>Dorar:</strong> tostar por fuera a fuego fuerte. Es la reacción de Maillard: necesita más de 140 °C, y mientras haya agua la superficie no pasa de 100. Por eso se seca antes con papel.</li>
+    <li><strong>Por tandas:</strong> en varias veces, sin amontonar. Si llenas la sartén se enfría, y la comida se cuece en su propio jugo en vez de dorarse.</li>
+    <li><strong>Reducir:</strong> hervir sin tapa para que se evapore el agua y quede más concentrado.</li>
+    <li><strong>Emulsionar:</strong> mezclar aceite y agua batiendo, hasta que queda una crema que no se separa.</li>
+    <li><strong>Templar:</strong> dejar que baje, o suba, hasta estar tibio.</li>
+  </ul>
+
+  <h3>Seguridad</h3>
+  <ul>
+    <li><strong>Temperatura en el centro,</strong> si tienes termómetro: pollo y conejo, 74 °C; cerdo y pescado, 63 °C.</li>
+    <li><strong>Carne y pescado crudos:</strong> lava después las manos, la tabla y el cuchillo, antes de tocar otra cosa. El pollo no se lava: salpica bacterias por la cocina.</li>
+    <li><strong>Sobras:</strong> a la nevera antes de 2 horas, también el arroz.</li>
+    <li><strong>Si arde el aceite:</strong> apaga el fuego y pon la tapa. Nunca agua.</li>
+  </ul>
+</details>
 
 </div>
 
@@ -505,6 +552,8 @@
   $('servingsInput').addEventListener('input', renderServings);
   renderServings();
   ajustar();
+
+  $('guiaBtn').addEventListener('click', () => { $('guia').open = true; });
 
   // --- que no se apague la pantalla mientras se cocina ---
   async function mantenerPantalla(){
