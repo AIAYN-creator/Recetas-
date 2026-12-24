@@ -9,7 +9,14 @@
   <a href="https://aiayn-creator.github.io/Recetas-/"><strong>Abrir el recetario →</strong></a>
 </p>
 
-![Una receta en el ordenador y otra en el móvil, con el paso actual iluminado en la tabla](assets/captura.png)
+<p align="center">
+  <a href="https://aiayn-creator.github.io/Recetas-/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/captura.png">
+      <img src="assets/teaser.webp" width="100%" alt="Una receta escrita en un párrafo larguísimo se ordena sola en una tabla. Después, el botón Siguiente ilumina cada paso y las cantidades cambian al pasar de 4 a 6 comensales.">
+    </picture>
+  </a>
+</p>
 
 Cada receta es una sola tabla. A la izquierda, los ingredientes; hacia la
 derecha, lo que se hace con ellos. Cada acción abarca todo lo que lleva dentro,
