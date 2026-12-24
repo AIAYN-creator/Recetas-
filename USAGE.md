@@ -46,9 +46,13 @@ cabe a lo ancho: se desplaza de lado y sigue sola al paso actual.
 
 **Cantidades.** Se ajustan arriba, por comensales o, en algunas recetas, por unidades
 (las cookies van por número de galletas). Es una regla de tres: la sal, las especias y
-la levadura rara vez escalan igual, y los tiempos de cocción no cambian solos.
+la levadura rara vez escalan igual. Los tiempos, las tandas y el tamaño de la paellera no
+cambian solos.
 
 **Pantalla.** No se apaga mientras la receta está abierta, si el navegador lo permite.
 
-**Notas.** Debajo de la tabla está lo que no es un paso: conservación, trucos, cómo
-saber si está en su punto.
+**Notas.** Debajo de la tabla está lo que no es un paso: qué cacharros necesitas, cómo
+saber si está en su punto, qué hacer si sale mal y cuánto aguanta.
+
+**Guía rápida.** Al final de cada receta se explican los fuegos, las medidas y las palabras
+de cocina, por si es tu primera vez. Hay un enlace encima de la tabla.

@@ -14,6 +14,29 @@ escribe ingredientes y pasos en texto normal, y ya la montamos.
 - Las tradicionales, **sin atajos ni versiones libres**. Si es una variante, que se
   note en el título.
 
+## Para quién se escribe
+
+Para alguien de ciencias que **no ha cocinado nunca**: sigue un procedimiento al pie de la
+letra, pero no sabe lo que en una cocina se da por sabido. Si un paso le obliga a
+adivinar, está a medias. Cada acción tiene que contestar a tres preguntas:
+
+| Pregunta | A medias | Bien |
+| --- | --- | --- |
+| **¿Cómo y con qué?** | fundir | fundir en un cazo a fuego suave, removiendo |
+| **¿Cuánto?** | tapar y enfriar | tapar con film transparente y enfriar mínimo 2h |
+| **¿Hasta cuándo?** | pochar | pochar 8–10 min, hasta que esté blanda y transparente |
+
+El tiempo orienta, pero manda la señal: cada cocina calienta distinto. Y tres despistes
+que se cuelan siempre:
+
+- **Todo lo que se usa está en la lista**, también la sal en gramos y el limón de servir.
+- **El orden es el real**: primero se corta, luego se seca y se sala. La sal de un arroz se
+  prueba en el caldo, antes de echar el arroz.
+- **Los minutos de la ficha suman** lo que suman los pasos, contando las tandas.
+
+Los fuegos (*suave*, *medio*, *fuerte*) y palabras como *pochar* o *laminar* ya se explican
+en la guía que lleva cada receta al final. Usa esas, y si necesitas otra, explícala.
+
 ## El proceso
 
 ```bash
@@ -100,8 +123,8 @@ Tres consejos:
 - **Ordena los ingredientes por cuándo entran.** Los que van juntos, en filas seguidas.
 - **Lo que se reserva es una rama aparte.** Se queda esperando hasta la acción que lo
   devuelve a la olla.
-- **Sé breve**: `sofreír 5 min a fuego medio`. En infinitivo, en minúscula y con tiempo y
-  temperatura. Los matices van en las notas.
+- **Preciso, pero breve**: en infinitivo, en minúscula y sin pasar de unas 25 palabras. El
+  porqué y los trucos van en las notas.
 
 `data-step` numera los pasos que ilumina el botón *Siguiente*, de 1 a N sin saltos. Varias
 celdas pueden compartir número si se hacen a la vez. Si algo descuadra, el validador dice
@@ -119,8 +142,9 @@ declarado). Para lo que se cuenta, como huevos o dientes de ajo, añade
 
 ## 3. NOTAS
 
-Opcional: lo que **no es un paso**. Conservación, trucos, cómo reconocer el punto. Si no
-tienes, borra la `<section>`, pero deja los comentarios del bloque.
+Lo que **no es un paso**. Empieza por *Qué necesitas*, con los cacharros, y sigue con lo que
+ayude: cómo reconocer el punto, qué hacer si sale mal, conservación. Si no tienes, borra la
+`<section>`, pero deja los comentarios del bloque.
 
 ## Qué miro al revisar
 
