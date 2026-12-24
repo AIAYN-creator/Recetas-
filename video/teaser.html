@@ -95,9 +95,9 @@ const caja=e=>{const r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.wid
 
 function montar(){
   const tabla=document.querySelector('#medida table'),ocup=new Set();
-  const cg=document.createElement('colgroup');[255,290,345,250,310,270].forEach(w=>{const c=document.createElement('col');c.style.width=w+'px';cg.append(c)});tabla.prepend(cg);
+  const cg=document.createElement('colgroup');[300,310,345,235,300,230].forEach(w=>{const c=document.createElement('col');c.style.width=w+'px';cg.append(c)});tabla.prepend(cg);
   // altura mínima para que las filas respiren
-  [...tabla.rows].forEach((tr,i)=>tr.style.height=[62,0,0,66,92,92][i]+'px');
+  [...tabla.rows].forEach((tr,i)=>tr.style.height=[62,0,0,56,56,56][i]+'px');
   [...tabla.rows].forEach((tr,fila)=>{let col=0;[...tr.cells].forEach(el=>{while(ocup.has(fila+','+col))col++;
     for(let f=0;f<el.rowSpan;f++)for(let c=0;c<el.colSpan;c++)ocup.add((fila+f)+','+(col+c));
     celdas.push({el,fila,col,filas:el.rowSpan,cols:el.colSpan,tipo:el.className,paso:+el.dataset.step||0});col+=el.colSpan})});
