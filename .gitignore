@@ -23,6 +23,11 @@ __pycache__/
 .venv/
 venv/
 
+# --- Archivos personales ---
+# La carpeta Imágenes de Windows puede acabar apuntando aquí dentro. Este repo
+# es público: que un `git add .` no suba nunca las fotos de nadie.
+/Pictures/
+
 # --- Temporales ---
 *.log
 *.tmp
