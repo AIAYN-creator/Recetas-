@@ -3,424 +3,323 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="assets/icono.svg">
-<link rel="apple-touch-icon" href="assets/icono-180.png">
+<title>Mi Recetario</title>
+<meta name="description" content="Recetas que se leen de un vistazo: cada una en una tabla que muestra qué ingrediente entra en cada momento.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Mi Recetario">
+<meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Mi Recetario">
 <meta property="og:description" content="Recetas que se leen de un vistazo: cada una en una tabla que muestra qué ingrediente entra en cada momento.">
-<meta property="og:image" content="https://raw.githubusercontent.com/AIAYN-creator/Recetas-/main/assets/banner.png">
+<meta property="og:url" content="https://aiayn-creator.github.io/Recetas-/">
+<meta property="og:image" content="https://aiayn-creator.github.io/Recetas-/assets/banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mi Recetario: recetas que se leen de un vistazo">
 <meta name="twitter:card" content="summary_large_image">
-<title>Recetario</title>
+<link rel="icon" type="image/svg+xml" href="assets/icono.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icono-32.png">
+<link rel="apple-touch-icon" href="assets/icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
 <style>
+  /* Los mismos colores que plantilla/receta-plantilla.html */
   :root{
-    --brand-red: #b3312c;
-    --brand-gold: #d1a355;
-    --brand-bg: #1a1210;
-    --brand-bg-soft: #2b1c19;
-    --brand-text: #f5ece4;
-    --brand-text-dim: #c9b8ae;
-    --line: #4a2e28;
+    color-scheme: light dark;
+    --fondo: #e9eef6;
+    --azulejo: #ffffff;
+    --tinta: #14203a;
+    --tinta-suave: #51607c;
+    --junta: #cdd7e6;
+    --cobalto: #1f47a6;
+    --cobalto-claro: #d3dff6;
+    --enlace: #1f47a6;
+    --azafran: #ffc021;
+    --tomate: #b92d1b;
   }
-  * { box-sizing: border-box; }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --fondo: #0c1322;
+      --azulejo: #18233c;
+      --tinta: #edf2fb;
+      --tinta-suave: #a6b4cf;
+      --junta: #2b3959;
+      --cobalto: #3a68d4;
+      --cobalto-claro: #2a3f70;
+      --enlace: #a4c0ff;
+      --tomate: #ff9b88;
+    }
+  }
+  *{ box-sizing: border-box; }
   body{
-    background: var(--brand-bg);
-    color: var(--brand-text);
-    font-family: "Work Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
     margin: 0;
-    padding: 28px 16px 60px;
+    padding: 28px 20px 72px;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 400 1.0625rem/1.5 "Figtree", "Segoe UI", system-ui, sans-serif;
   }
-  h1{
-    font-family: "Bebas Neue", sans-serif;
-    font-weight: 400;
-    letter-spacing: 1px;
-    text-align: center;
-    font-size: 2.6rem;
-    color: var(--brand-gold);
-    margin: 0 0 22px;
-  }
- 
-  .controls{
-    max-width: 900px;
-    margin: 0 auto 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+  .hoja{ max-width: 1240px; margin: 0 auto; }
+  :focus-visible{ outline: 3px solid var(--azafran); outline-offset: 2px; }
+
+  header{ display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+  header img{ width: clamp(64px, 14vw, 96px); height: auto; flex: none; }
+  h1, .card h2{ font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; text-wrap: balance; }
+  h1{ margin: 0; font-size: clamp(2.1rem, 7vw, 3.75rem); font-weight: 800; line-height: 1; letter-spacing: -.025em; }
+  header p{ margin: 6px 0 0; color: var(--tinta-suave); }
+
+  .controls{ display: grid; gap: 14px; margin-bottom: 22px; }
   #searchInput{
     width: 100%;
-    padding: 12px 14px;
-    font-size: 1rem;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background: var(--brand-bg-soft);
-    color: var(--brand-text);
-    font-family: inherit;
-  }
-  .filter-group{ display: flex; flex-direction: column; gap: 6px; }
-  .filter-group .label{ font-size: .78rem; color: var(--brand-text-dim); text-transform: uppercase; letter-spacing: .5px; }
-  .chip-row{ display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip{
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--brand-bg-soft);
-    color: var(--brand-text-dim);
-    font-size: .82rem;
-    cursor: pointer;
-    user-select: none;
-    white-space: nowrap;
-  }
-  .chip.active{
-    background: var(--brand-red);
-    border-color: var(--brand-red);
-    color: #fff;
-    font-weight: 600;
-  }
- 
-  .grid{
-    max-width: 900px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 14px;
-  }
-  .card{
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 16px;
-    background: var(--brand-bg-soft);
-    transition: border-color .2s, transform .2s;
-  }
-  .card:hover{ border-color: var(--brand-gold); transform: translateY(-2px); }
-  .card h2{
-    font-family: "Bebas Neue", sans-serif;
-    font-weight: 400;
-    letter-spacing: .5px;
-    font-size: 1.3rem;
-    color: var(--brand-text);
-    margin: 0 0 10px;
-  }
-  .badges{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .badge{
-    font-size: .75rem;
-    padding: 3px 8px;
+    height: 52px;
+    padding: 0 16px;
+    border: 2px solid var(--junta);
     border-radius: 6px;
-    background: rgba(255,255,255,0.05);
-    color: var(--brand-text-dim);
+    background: var(--azulejo);
+    color: var(--tinta);
+    font: inherit;
   }
-  .badge.time{ color: var(--brand-gold); }
-  .badge.prep{ color: var(--brand-red); border: 1px solid var(--brand-red); }
-  .badge.diet{ color: var(--brand-gold); border: 1px solid var(--brand-gold); }
-  .empty{
-    text-align: center;
-    color: var(--brand-text-dim);
-    padding: 40px 0;
-    grid-column: 1 / -1;
+  #searchInput::placeholder{ color: var(--tinta-suave); opacity: 1; }
+  .filtros{ display: flex; flex-wrap: wrap; gap: 14px 32px; }
+  fieldset{ min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend, summary{ padding: 0; margin-bottom: 6px; font-size: .875rem; color: var(--tinta-suave); }
+  summary{ width: fit-content; cursor: pointer; font-size: 1rem; font-weight: 700; color: var(--enlace); }
+  .chip-row{ display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip{
+    min-height: 40px;
+    padding: 0 14px;
+    border: 2px solid var(--junta);
+    border-radius: 6px;
+    background: var(--azulejo);
+    color: var(--tinta);
+    font: inherit;
+    font-size: .9375rem;
+    cursor: pointer;
   }
+  .chip:hover{ border-color: var(--enlace); }
+  .chip[aria-pressed="true"]{ background: var(--azafran); border-color: var(--azafran); color: #14203a; font-weight: 700; }
+  #allergenFilters .chip[aria-pressed="true"]{ text-decoration: line-through; }
+
+  .cuenta{ margin: 0 0 12px; color: var(--tinta-suave); }
+  .grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+  .card{
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--azulejo);
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 0 0 2px var(--junta);
+    transition: box-shadow .2s;
+  }
+  .card:hover, .card:focus-visible{ box-shadow: 0 0 0 3px var(--enlace); }
+  .card svg{ display: block; width: 100%; height: auto; padding: 14px 16px 0; }
+  .card rect{ transition: fill .15s; }
+  .t-i{ fill: var(--junta); }
+  .t-f{ fill: var(--junta); }
+  .t-1{ fill: var(--cobalto-claro); }
+  .t-2{ fill: color-mix(in srgb, var(--cobalto) 28%, var(--cobalto-claro)); }
+  .t-3{ fill: color-mix(in srgb, var(--cobalto) 52%, var(--cobalto-claro)); }
+  .t-4{ fill: color-mix(in srgb, var(--cobalto) 76%, var(--cobalto-claro)); }
+  .t-5{ fill: var(--cobalto); }
+  .t-z{ fill: var(--azafran); }
+  /* Al pasar por encima, la receta "se cocina": se enciende de izquierda a derecha */
+  .card:hover rect:not(.t-i, .t-f){ fill: var(--azafran); transition-delay: calc(var(--col) * 45ms); }
+
+  .card-texto{ display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; }
+  .card h2{ margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.15; }
+  .card p{ margin: 0; font-size: .9375rem; line-height: 1.4; }
+  .card .datos{ font-weight: 700; }
+  .card .previa{ color: var(--tomate); }
+  .card .contiene{ color: var(--tinta-suave); }
+  .empty{ grid-column: 1 / -1; padding: 40px 0; }
+
+  footer{ margin-top: 44px; padding-top: 16px; border-top: 2px solid var(--junta); max-width: 75ch; font-size: .9375rem; color: var(--tinta-suave); }
+  footer a{ color: var(--enlace); }
+  @media (max-width: 480px){
+    body{ padding-top: 18px; }
+    .chip-row{ gap: 5px; }
+    .chip{ padding: 0 8px; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition: none !important; } }
 </style>
 </head>
 <body>
- 
-<h1>Mi Recetario</h1>
- 
+<div class="hoja">
+
+<header>
+  <img src="assets/icono.svg" alt="" width="96" height="96">
+  <div>
+    <h1>Mi Recetario</h1>
+    <p>Recetas que se leen de un vistazo</p>
+  </div>
+</header>
+
 <div class="controls">
-  <input type="text" id="searchInput" placeholder="Buscar receta por nombre...">
- 
-  <div class="filter-group">
-    <span class="label">Excluir alérgenos</span>
+  <input type="search" id="searchInput" placeholder="Buscar por nombre" aria-label="Buscar receta por nombre">
+
+  <div class="filtros">
+    <fieldset>
+      <legend>Minutos en la cocina</legend>
+      <div class="chip-row" data-filtro="time">
+        <button type="button" class="chip" data-valor="all">Todas</button>
+        <button type="button" class="chip" data-valor="short">Menos de 30</button>
+        <button type="button" class="chip" data-valor="medium">30–60</button>
+        <button type="button" class="chip" data-valor="long">Más de 60</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Preparación previa</legend>
+      <div class="chip-row" data-filtro="prep">
+        <button type="button" class="chip" data-valor="all">Todas</button>
+        <button type="button" class="chip" data-valor="no">Del tirón</button>
+        <button type="button" class="chip" data-valor="yes">Con antelación</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Dieta</legend>
+      <div class="chip-row" data-filtro="diet">
+        <button type="button" class="chip" data-valor="all">Todas</button>
+        <button type="button" class="chip" data-valor="vegetariana">Vegetariana</button>
+        <button type="button" class="chip" data-valor="vegana">Vegana</button>
+      </div>
+    </fieldset>
+  </div>
+
+  <details>
+    <summary id="allergenSummary">Quitar recetas con alérgenos</summary>
     <div class="chip-row" id="allergenFilters"></div>
-  </div>
- 
-  <div class="filter-group">
-    <span class="label">Tiempo de preparación</span>
-    <div class="chip-row" id="timeFilters">
-      <span class="chip active" data-time="all">Todas</span>
-      <span class="chip" data-time="short">&lt; 30 min</span>
-      <span class="chip" data-time="medium">30–60 min</span>
-      <span class="chip" data-time="long">+ 60 min</span>
-    </div>
-  </div>
- 
-  <div class="filter-group">
-    <span class="label">Preparación previa</span>
-    <div class="chip-row" id="prepFilters">
-      <span class="chip active" data-prep="all">Todas</span>
-      <span class="chip" data-prep="yes">Requiere prep. previa</span>
-      <span class="chip" data-prep="no">Sin prep. previa</span>
-    </div>
-  </div>
-
-  <div class="filter-group">
-    <span class="label">Dieta</span>
-    <div class="chip-row" id="dietFilters">
-      <span class="chip active" data-diet="all">Todas</span>
-      <span class="chip" data-diet="vegetariana">Vegetariana</span>
-      <span class="chip" data-diet="vegana">Vegana</span>
-    </div>
-  </div>
+  </details>
 </div>
- 
-<div class="grid" id="grid"></div>
- 
-<script>
-  // --- alérgenos estándar UE, con emoji a modo de pictograma ---
-  const ALLERGENS = [
-    { id: "gluten",    label: "Gluten",         emoji: "🌾" },
-    { id: "crustaceos",label: "Crustáceos",     emoji: "🦐" },
-    { id: "huevo",     label: "Huevo",          emoji: "🥚" },
-    { id: "pescado",   label: "Pescado",        emoji: "🐟" },
-    { id: "cacahuete", label: "Cacahuete",      emoji: "🥜" },
-    { id: "soja",      label: "Soja",           emoji: "🫘" },
-    { id: "lacteos",   label: "Lácteos",        emoji: "🥛" },
-    { id: "frutos_cascara", label: "Frutos de cáscara", emoji: "🌰" },
-    { id: "apio",      label: "Apio",           emoji: "🥬" },
-    { id: "mostaza",   label: "Mostaza",        emoji: "🟡" },
-    { id: "sesamo",    label: "Sésamo",         emoji: "◦" },
-    { id: "sulfitos",  label: "Sulfitos",       emoji: "🍷" },
-    { id: "altramuces",label: "Altramuces",     emoji: "🫛" },
-    { id: "moluscos",  label: "Moluscos",       emoji: "🦪" },
-  ];
- 
-  // --- base de datos de recetas: añade una entrada nueva cada vez que crees una receta ---
-  const RECIPES = [
-    {
-      title: "Arroz de carne \"del senyoret\" con caldo de huesos",
-      file: "recetas/arroz-senyoret-carne.html",
-      allergens: ["gluten"], // trazas por la morcilla (pan rallado como relleno habitual)
-      timeMinutes: 45,
-      requiresPrep: true,
-      prepText: "Caldo de huesos hecho con antelación (mín. 4h)",
-      diet: "ninguna" // lleva carne
-    },
-    {
-      title: "Paella Valenciana Tradicional",
-      file: "recetas/paella-valenciana.html",
-      allergens: [],
-      timeMinutes: 70,
-      requiresPrep: false,
-      diet: "ninguna" // lleva pollo y conejo
-    },
-    {
-      title: "Lubina al horno sobre cama de patatas panaderas",
-      file: "recetas/lubina-horno-patatas-panaderas.html",
-      allergens: ["pescado", "gluten", "sulfitos"], // pescado: la lubina y el fumet · gluten: harina de la salsa · sulfitos: vino blanco
-      timeMinutes: 60,
-      requiresPrep: false,
-      diet: "ninguna" // lleva pescado
-    },
-    {
-      title: "Gazpacho Andaluz",
-      file: "recetas/gazpacho-andaluz.html",
-      allergens: ["gluten"], // el pan
-      timeMinutes: 20,
-      requiresPrep: true,
-      prepText: "Enfriar en la nevera mínimo 2h antes de servir",
-      diet: "vegana"
-    },
-    {
-      title: "Paella de Verduras",
-      file: "recetas/paella-verduras.html",
-      allergens: [],
-      timeMinutes: 65,
-      requiresPrep: false,
-      diet: "vegana"
-    },
-    {
-      title: "Gazpacho Manchego",
-      file: "recetas/gazpacho-manchego.html",
-      allergens: ["gluten"], // torta de gazpacho (pan ácimo)
-      timeMinutes: 70,
-      requiresPrep: false,
-      diet: "ninguna" // lleva conejo y pollo
-    },
-    {
-      title: "Magro con Tomate y Patatas Fritas",
-      file: "recetas/magro-tomate-patatas-fritas.html",
-      allergens: [],
-      timeMinutes: 45,
-      requiresPrep: false,
-      diet: "ninguna" // lleva cerdo
-    },
-    {
-      title: "Crema Catalana",
-      file: "recetas/crema-catalana.html",
-      allergens: ["huevo", "lacteos"],
-      timeMinutes: 25,
-      requiresPrep: true,
-      prepText: "Enfriar en la nevera mínimo 3h antes de quemar el azúcar y servir",
-      diet: "vegetariana"
-    },
-    {
-      title: "Pan de Hogaza Casero",
-      file: "recetas/pan-hogaza-casero.html",
-      allergens: ["gluten"],
-      timeMinutes: 30,
-      requiresPrep: true,
-      prepText: "Fermentación en bloque 2–3h + formado y segunda fermentación 1h (o toda la noche en la nevera)",
-      diet: "vegana"
-    },
-    {
-      title: "Arroz del Senyoret Clásico (de Pescado)",
-      file: "recetas/arroz-senyoret-pescado.html",
-      allergens: ["pescado", "crustaceos", "moluscos"],
-      timeMinutes: 50,
-      requiresPrep: true,
-      prepText: "Fumet de pescado hecho con antelación",
-      diet: "ninguna"
-    },
-    {
-      title: "Arroz Negro",
-      file: "recetas/arroz-negro.html",
-      allergens: ["pescado", "crustaceos", "moluscos"],
-      timeMinutes: 55,
-      requiresPrep: true,
-      prepText: "Fumet de pescado hecho con antelación",
-      diet: "ninguna"
-    },
-    {
-      title: "Pasta a la Putanesca",
-      file: "recetas/pasta-putanesca.html",
-      allergens: ["gluten", "pescado"], // pescado: las anchoas
-      timeMinutes: 30,
-      requiresPrep: false,
-      diet: "ninguna"
-    },
-    {
-      title: "Carbonara Italiana",
-      file: "recetas/carbonara-italiana.html",
-      allergens: ["gluten", "huevo", "lacteos"],
-      timeMinutes: 25,
-      requiresPrep: false,
-      diet: "ninguna" // lleva guanciale
-    }
-  ];
 
-  // "vegana" implica también "vegetariana"
-  function dietMatches(recipeDiet, filter){
-    if (filter === "all") return true;
-    if (filter === "vegetariana") return recipeDiet === "vegetariana" || recipeDiet === "vegana";
-    if (filter === "vegana") return recipeDiet === "vegana";
+<p class="cuenta" id="cuenta" aria-live="polite"></p>
+<main class="grid" id="grid"></main>
+
+<footer>
+  Los alérgenos están declarados a mano y las trazas dependen de la marca que compres.
+  Si hay una alergia de por medio, lee siempre la etiqueta.
+  <a href="https://github.com/AIAYN-creator/Recetas-">Código y cómo proponer una receta</a>.
+</footer>
+
+</div>
+
+<script>
+  // GENERADO por scripts/construir.py a partir de recetas/. No lo edites a mano.
+  const ALLERGENS = [{"id":"gluten","label":"Gluten"},{"id":"crustaceos","label":"Crustáceos"},{"id":"huevo","label":"Huevo"},{"id":"pescado","label":"Pescado"},{"id":"cacahuete","label":"Cacahuete"},{"id":"soja","label":"Soja"},{"id":"lacteos","label":"Lácteos"},{"id":"frutos_cascara","label":"Frutos de cáscara"},{"id":"apio","label":"Apio"},{"id":"mostaza","label":"Mostaza"},{"id":"sesamo","label":"Sésamo"},{"id":"sulfitos","label":"Sulfitos"},{"id":"altramuces","label":"Altramuces"},{"id":"moluscos","label":"Moluscos"}];
+  const RECIPES = [
+    {"title":"Arroz de carne \"del senyoret\" con caldo de huesos","file":"recetas/arroz-senyoret-carne.html","time":45,"prep":"Caldo de huesos hecho con antelación (mín. 4h)","diet":"ninguna","allergens":["gluten"],"notice":"El alioli que se sirve aparte suele llevar huevo. Si hay alergia, prescinde de él o usa uno sin huevo.","table":{"cols":7,"rows":13,"cells":[[0,0,7,1,"f",0],[0,1,1,1,"i",0],[1,1,1,3,"1",0],[2,1,1,3,"2",0],[3,1,1,3,"3",0],[4,1,1,11,"4",0],[5,1,1,12,"5",0],[6,1,1,12,"z",0],[0,2,1,1,"i",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[1,4,1,5,"1",0],[2,4,1,5,"2",0],[3,4,1,6,"3",0],[0,5,1,1,"i",0],[0,6,1,1,"i",0],[0,7,1,1,"i",0],[0,8,1,1,"i",0],[0,9,1,1,"i",0],[1,9,2,1,"3",1],[0,10,1,1,"i",0],[1,10,1,1,"1",0],[2,10,2,1,"4",1],[0,11,1,1,"i",0],[1,11,1,1,"1",0],[2,11,2,1,"4",1],[0,12,1,1,"i",0],[1,12,4,1,"5",1]]}},
+    {"title":"Arroz del Senyoret Clásico (de Pescado)","file":"recetas/arroz-senyoret-pescado.html","time":50,"prep":"Fumet de pescado hecho con antelación","diet":"ninguna","allergens":["pescado","crustaceos","moluscos"],"notice":"El alioli que se sirve aparte suele llevar huevo. Si hay alergia, prescinde de él o usa uno sin huevo.","table":{"cols":7,"rows":12,"cells":[[0,0,7,1,"f",0],[0,1,1,1,"i",0],[1,1,2,1,"3",1],[3,1,1,4,"3",0],[4,1,1,10,"4",0],[5,1,1,11,"5",0],[6,1,1,11,"z",0],[0,2,1,1,"i",0],[1,2,1,3,"1",0],[2,2,1,3,"2",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[0,5,1,1,"i",0],[1,5,1,3,"1",0],[2,5,1,3,"2",0],[3,5,1,5,"3",0],[0,6,1,1,"i",0],[0,7,1,1,"i",0],[0,8,1,1,"i",0],[1,8,2,2,"3",1],[0,9,1,1,"i",0],[0,10,1,1,"i",0],[1,10,1,1,"1",0],[2,10,2,1,"4",1],[0,11,1,1,"i",0],[1,11,4,1,"5",1]]}},
+    {"title":"Arroz Negro","file":"recetas/arroz-negro.html","time":55,"prep":"Fumet de pescado hecho con antelación","diet":"ninguna","allergens":["pescado","crustaceos","moluscos"],"notice":"El alioli que se sirve aparte suele llevar huevo. Si hay alergia, prescinde de él o usa uno sin huevo.","table":{"cols":8,"rows":12,"cells":[[0,0,8,1,"f",0],[0,1,1,1,"i",0],[1,1,1,1,"1",1],[2,1,1,3,"1",0],[3,1,2,3,"4",1],[5,1,1,10,"4",0],[6,1,1,11,"5",0],[7,1,1,11,"z",0],[0,2,1,1,"i",0],[1,2,1,2,"1",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[1,4,1,3,"1",0],[2,4,1,3,"1",0],[3,4,1,4,"2",0],[4,4,1,5,"3",0],[0,5,1,1,"i",0],[0,6,1,1,"i",0],[0,7,1,1,"i",0],[1,7,1,1,"1",0],[2,7,1,1,"2",1],[0,8,1,1,"i",0],[1,8,3,1,"3",1],[0,9,1,1,"i",0],[1,9,1,2,"1",0],[2,9,3,2,"4",1],[0,10,1,1,"i",0],[0,11,1,1,"i",0],[1,11,5,1,"5",1]]}},
+    {"title":"Carbonara Italiana","file":"recetas/carbonara-italiana.html","time":25,"prep":"","diet":"ninguna","allergens":["gluten","huevo","lacteos"],"notice":"","table":{"cols":6,"rows":6,"cells":[[0,0,6,1,"f",0],[0,1,1,1,"i",0],[1,1,1,1,"1",0],[2,1,1,1,"2",0],[3,1,1,2,"3",0],[4,1,1,5,"4",0],[5,1,1,5,"z",0],[0,2,1,1,"i",0],[1,2,1,1,"1",0],[2,2,1,1,"3",1],[0,3,1,1,"i",0],[1,3,1,3,"1",0],[2,3,2,3,"4",1],[0,4,1,1,"i",0],[0,5,1,1,"i",0]]}},
+    {"title":"Crema Catalana","file":"recetas/crema-catalana.html","time":25,"prep":"Enfriar en la nevera mínimo 3h antes de quemar el azúcar y servir","diet":"vegetariana","allergens":["huevo","lacteos"],"notice":"","table":{"cols":5,"rows":8,"cells":[[0,0,5,1,"f",0],[0,1,1,1,"i",0],[1,1,1,3,"1",0],[2,1,1,6,"2",0],[3,1,1,6,"4",0],[4,1,1,7,"z",0],[0,2,1,1,"i",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[1,4,1,2,"1",0],[0,5,1,1,"i",0],[0,6,1,1,"i",0],[1,6,1,1,"1",0],[0,7,1,1,"i",0],[1,7,3,1,"z",1]]}},
+    {"title":"Gazpacho Andaluz","file":"recetas/gazpacho-andaluz.html","time":20,"prep":"Enfriar en la nevera mínimo 2h antes de servir","diet":"vegana","allergens":["gluten"],"notice":"","table":{"cols":7,"rows":10,"cells":[[0,0,1,1,"i",0],[1,0,1,5,"1",0],[2,0,1,5,"3",1],[3,0,1,6,"3",0],[4,0,1,9,"4",0],[5,0,1,10,"5",0],[6,0,1,10,"z",0],[0,1,1,1,"i",0],[0,2,1,1,"i",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[0,5,1,1,"i",0],[1,5,1,1,"1",0],[2,5,1,1,"2",0],[0,6,1,1,"i",0],[1,6,3,3,"4",1],[0,7,1,1,"i",0],[0,8,1,1,"i",0],[0,9,1,1,"i",0],[1,9,4,1,"5",1]]}},
+    {"title":"Gazpacho Manchego","file":"recetas/gazpacho-manchego.html","time":70,"prep":"","diet":"ninguna","allergens":["gluten"],"notice":"","table":{"cols":7,"rows":13,"cells":[[0,0,1,1,"i",0],[1,0,2,1,"3",1],[3,0,1,3,"3",0],[4,0,1,12,"4",0],[5,0,1,13,"5",0],[6,0,1,13,"z",0],[0,1,1,1,"i",0],[1,1,1,2,"1",0],[2,1,1,2,"2",0],[0,2,1,1,"i",0],[0,3,1,1,"i",0],[1,3,1,3,"1",0],[2,3,1,3,"2",0],[3,3,1,7,"3",0],[0,4,1,1,"i",0],[0,5,1,1,"i",0],[0,6,1,1,"i",0],[1,6,1,1,"1",0],[2,6,1,1,"3",1],[0,7,1,1,"i",0],[1,7,2,3,"3",1],[0,8,1,1,"i",0],[0,9,1,1,"i",0],[0,10,1,1,"i",0],[1,10,1,1,"1",0],[2,10,2,1,"4",1],[0,11,1,1,"i",0],[1,11,3,1,"4",1],[0,12,1,1,"i",0],[1,12,1,1,"1",0],[2,12,3,1,"5",1]]}},
+    {"title":"Lubina al horno sobre cama de patatas panaderas","file":"recetas/lubina-horno-patatas-panaderas.html","time":60,"prep":"","diet":"ninguna","allergens":["pescado","gluten","sulfitos"],"notice":"","table":{"cols":5,"rows":16,"cells":[[0,0,5,1,"f",0],[0,1,1,1,"i",0],[1,1,1,1,"1",0],[2,1,1,5,"2",0],[3,1,1,9,"4",0],[4,1,1,15,"z",0],[0,2,1,1,"i",0],[1,2,1,1,"1",0],[0,3,1,1,"i",0],[1,3,1,1,"1",0],[0,4,1,1,"i",0],[1,4,1,2,"2",1],[0,5,1,1,"i",0],[0,6,1,1,"i",0],[1,6,1,2,"1",0],[2,6,1,3,"2",0],[0,7,1,1,"i",0],[0,8,1,1,"i",0],[1,8,1,1,"2",1],[0,9,1,1,"i",0],[1,9,2,1,"4",1],[0,10,1,1,"i",0],[1,10,1,1,"1",0],[2,10,1,6,"2",0],[3,10,1,6,"z",1],[0,11,1,1,"i",0],[1,11,1,4,"2",1],[0,12,1,1,"i",0],[0,13,1,1,"i",0],[0,14,1,1,"i",0],[0,15,1,1,"i",0],[1,15,1,1,"1",0]]}},
+    {"title":"Magro con Tomate y Patatas Fritas","file":"recetas/magro-tomate-patatas-fritas.html","time":45,"prep":"","diet":"ninguna","allergens":[],"notice":"","table":{"cols":6,"rows":11,"cells":[[0,0,1,1,"i",0],[1,0,2,1,"3",1],[3,0,1,2,"3",0],[4,0,1,9,"4",0],[5,0,1,11,"z",0],[0,1,1,1,"i",0],[1,1,1,1,"1",0],[2,1,1,1,"2",0],[0,2,1,1,"i",0],[1,2,1,3,"1",0],[2,2,1,3,"2",0],[3,2,1,7,"3",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[0,5,1,1,"i",0],[1,5,2,4,"3",1],[0,6,1,1,"i",0],[0,7,1,1,"i",0],[0,8,1,1,"i",0],[0,9,1,1,"i",0],[1,9,1,1,"1",0],[2,9,1,2,"2",0],[3,9,2,2,"z",1],[0,10,1,1,"i",0],[1,10,1,1,"1",0]]}},
+    {"title":"Paella de Verduras","file":"recetas/paella-verduras.html","time":65,"prep":"","diet":"vegana","allergens":[],"notice":"","table":{"cols":8,"rows":14,"cells":[[0,0,8,1,"f",0],[0,1,8,1,"f",0],[0,2,1,1,"i",0],[1,2,1,4,"1",0],[2,2,1,5,"1",0],[3,2,1,7,"2",0],[4,2,1,10,"3",0],[5,2,1,11,"4",0],[6,2,1,12,"5",0],[7,2,1,12,"z",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[0,5,1,1,"i",0],[0,6,1,1,"i",0],[1,6,1,1,"1",0],[0,7,1,1,"i",0],[1,7,1,1,"1",0],[2,7,1,1,"2",1],[0,8,1,1,"i",0],[1,8,2,1,"2",1],[0,9,1,1,"i",0],[1,9,1,1,"1",0],[2,9,2,1,"3",1],[0,10,1,1,"i",0],[1,10,3,2,"3",1],[0,11,1,1,"i",0],[0,12,1,1,"i",0],[1,12,4,1,"4",1],[0,13,1,1,"i",0],[1,13,5,1,"5",1]]}},
+    {"title":"Paella Valenciana Tradicional","file":"recetas/paella-valenciana.html","time":70,"prep":"","diet":"ninguna","allergens":[],"notice":"","table":{"cols":9,"rows":13,"cells":[[0,0,9,1,"f",0],[0,1,1,1,"i",0],[1,1,1,1,"1",1],[2,1,1,3,"1",0],[3,1,1,5,"2",0],[4,1,1,7,"3",0],[5,1,1,10,"3",0],[6,1,1,11,"4",0],[7,1,1,12,"5",0],[8,1,1,12,"z",0],[0,2,1,1,"i",0],[1,2,1,2,"1",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[1,4,1,2,"1",0],[2,4,1,2,"2",1],[0,5,1,1,"i",0],[0,6,1,1,"i",0],[1,6,1,1,"1",0],[2,6,2,1,"3",1],[0,7,1,1,"i",0],[1,7,3,1,"3",1],[0,8,1,1,"i",0],[1,8,1,1,"1",0],[2,8,3,1,"3",1],[0,9,1,1,"i",0],[1,9,4,2,"3",1],[0,10,1,1,"i",0],[0,11,1,1,"i",0],[1,11,5,1,"4",1],[0,12,1,1,"i",0],[1,12,6,1,"5",1]]}},
+    {"title":"Pan de Hogaza Casero","file":"recetas/pan-hogaza-casero.html","time":30,"prep":"Fermentación en bloque 2–3h + formado y segunda fermentación 1h (o toda la noche en la nevera)","diet":"vegana","allergens":["gluten"],"notice":"","table":{"cols":7,"rows":5,"cells":[[0,0,7,1,"f",0],[0,1,7,1,"f",0],[0,2,1,1,"i",0],[1,2,1,1,"2",1],[2,2,1,2,"2",0],[3,2,1,3,"3",0],[4,2,1,3,"4",0],[5,2,1,3,"5",0],[6,2,1,3,"z",0],[0,3,1,1,"i",0],[1,3,1,1,"1",0],[0,4,1,1,"i",0],[1,4,1,1,"1",0],[2,4,1,1,"3",1]]}},
+    {"title":"Pasta a la Putanesca","file":"recetas/pasta-putanesca.html","time":30,"prep":"","diet":"ninguna","allergens":["gluten","pescado"],"notice":"","table":{"cols":8,"rows":10,"cells":[[0,0,8,1,"f",0],[0,1,1,1,"i",0],[1,1,1,1,"1",1],[2,1,1,4,"1",0],[3,1,1,5,"2",0],[4,1,1,7,"3",0],[5,1,1,8,"4",0],[6,1,1,9,"5",0],[7,1,1,9,"z",0],[0,2,1,1,"i",0],[1,2,1,3,"1",0],[0,3,1,1,"i",0],[0,4,1,1,"i",0],[0,5,1,1,"i",0],[1,5,2,1,"2",1],[0,6,1,1,"i",0],[1,6,3,2,"3",1],[0,7,1,1,"i",0],[0,8,1,1,"i",0],[1,8,1,1,"1",0],[2,8,3,1,"4",1],[0,9,1,1,"i",0],[1,9,1,1,"1",0],[2,9,4,1,"5",1]]}},
+  ];
+  // FIN GENERADO
+
+  const $ = id => document.getElementById(id);
+  const filtros = { time: 'all', prep: 'all', diet: 'all' };
+  const excluidos = new Set();
+
+  // "pure" encuentra "puré": se compara sin acentos ni mayúsculas
+  const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const duracion = min => min < 30 ? 'short' : min <= 60 ? 'medium' : 'long';
+  const nombreAlergeno = id => ALLERGENS.find(a => a.id === id).label;
+
+  function crear(etiqueta, clase, texto){
+    const el = document.createElement(etiqueta);
+    if (clase) el.className = clase;
+    if (texto) el.textContent = texto;
+    return el;
+  }
+
+  // La silueta de la tabla de la receta: filas = ingredientes, columnas = tiempo
+  function dibujarTabla({ cols, rows, cells }){
+    const NS = 'http://www.w3.org/2000/svg', ANCHO = 264, ALTO = 120, JUNTA = 2.5;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${ANCHO} ${ALTO}`);
+    svg.setAttribute('aria-hidden', 'true');
+    const w = ANCHO / cols, h = ALTO / rows;
+    cells.forEach(([x, y, cw, ch, tipo, hueco]) => {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', x * w);
+      r.setAttribute('y', y * h);
+      r.setAttribute('width', cw * w - (hueco ? -.3 : JUNTA));
+      r.setAttribute('height', ch * h - JUNTA);
+      r.setAttribute('class', 't-' + tipo);
+      r.style.setProperty('--col', x + cw);
+      svg.append(r);
+    });
+    return svg;
+  }
+
+  function tarjeta(r){
+    const a = crear('a', 'card');
+    a.href = r.file;
+    const texto = crear('div', 'card-texto');
+    const dieta = { vegetariana: 'Vegetariana', vegana: 'Vegana' }[r.diet];
+    texto.append(
+      crear('h2', '', r.title),
+      crear('p', 'datos', [`${r.time} min`, dieta].filter(Boolean).join(' · '))
+    );
+    if (r.prep) texto.append(crear('p', 'previa', 'Antes: ' + r.prep));
+    texto.append(crear('p', 'contiene', r.allergens.length
+      ? 'Contiene ' + r.allergens.map(nombreAlergeno).join(', ').toLowerCase()
+      : 'Sin alérgenos declarados'));
+    if (r.notice) texto.append(crear('p', 'previa', r.notice));
+    a.append(dibujarTabla(r.table), texto);
+    return a;
+  }
+
+  function cumple(r){
+    if (!plano(r.title).includes(plano($('searchInput').value.trim()))) return false;
+    if (r.allergens.some(a => excluidos.has(a))) return false;
+    if (filtros.time !== 'all' && duracion(r.time) !== filtros.time) return false;
+    if (filtros.prep !== 'all' && (filtros.prep === 'yes') !== Boolean(r.prep)) return false;
+    // toda receta vegana es también vegetariana
+    if (filtros.diet === 'vegetariana' && r.diet === 'ninguna') return false;
+    if (filtros.diet === 'vegana' && r.diet !== 'vegana') return false;
     return true;
   }
- 
-  function timeCategory(min){
-    if (min < 30) return "short";
-    if (min <= 60) return "medium";
-    return "long";
-  }
- 
-  // estado de filtros
-  let searchTerm = "";
-  let excludedAllergens = new Set();
-  let timeFilter = "all";
-  let prepFilter = "all";
-  let dietFilter = "all";
- 
-  // render chips de alérgenos
-  const allergenFiltersEl = document.getElementById("allergenFilters");
-  ALLERGENS.forEach(a => {
-    const chip = document.createElement("span");
-    chip.className = "chip";
-    chip.textContent = `${a.emoji} ${a.label}`;
-    chip.dataset.allergen = a.id;
-    chip.addEventListener("click", () => {
-      chip.classList.toggle("active");
-      if (excludedAllergens.has(a.id)) excludedAllergens.delete(a.id);
-      else excludedAllergens.add(a.id);
-      render();
-    });
-    allergenFiltersEl.appendChild(chip);
-  });
- 
-  // chips de tiempo (selección única)
-  document.querySelectorAll("#timeFilters .chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll("#timeFilters .chip").forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      timeFilter = chip.dataset.time;
-      render();
-    });
-  });
- 
-  // chips de preparación previa (selección única)
-  document.querySelectorAll("#prepFilters .chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll("#prepFilters .chip").forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      prepFilter = chip.dataset.prep;
-      render();
-    });
-  });
 
-  // chips de dieta (selección única; "vegana" también cumple el filtro "vegetariana")
-  document.querySelectorAll("#dietFilters .chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll("#dietFilters .chip").forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      dietFilter = chip.dataset.diet;
-      render();
-    });
+  function render(){
+    document.querySelectorAll('[data-filtro] .chip').forEach(b =>
+      b.setAttribute('aria-pressed', filtros[b.parentElement.dataset.filtro] === b.dataset.valor));
+    document.querySelectorAll('#allergenFilters .chip').forEach(b =>
+      b.setAttribute('aria-pressed', excluidos.has(b.dataset.valor)));
+    $('allergenSummary').textContent = excluidos.size
+      ? 'Sin ' + [...excluidos].map(nombreAlergeno).join(', ').toLowerCase()
+      : 'Quitar recetas con alérgenos';
+
+    const visibles = RECIPES.filter(cumple);
+    $('cuenta').textContent = visibles.length === 1 ? '1 receta' : `${visibles.length} recetas`;
+    $('grid').replaceChildren(...(visibles.length
+      ? visibles.map(tarjeta)
+      : [crear('p', 'empty', 'Ninguna receta cumple estos filtros. Prueba a quitar alguno.')]));
+  }
+
+  ALLERGENS.forEach(a => {
+    const b = crear('button', 'chip', a.label);
+    b.type = 'button';
+    b.dataset.valor = a.id;
+    $('allergenFilters').append(b);
   });
- 
-  document.getElementById("searchInput").addEventListener("input", (e) => {
-    searchTerm = e.target.value.trim().toLowerCase();
+  document.querySelector('.controls').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    const filtro = b.parentElement.dataset.filtro;
+    if (filtro) filtros[filtro] = b.dataset.valor;
+    else if (!excluidos.delete(b.dataset.valor)) excluidos.add(b.dataset.valor);
     render();
   });
- 
-  function render(){
-    const grid = document.getElementById("grid");
-    grid.innerHTML = "";
- 
-    const filtered = RECIPES.filter(r => {
-      if (searchTerm && !r.title.toLowerCase().includes(searchTerm)) return false;
-      if (r.allergens.some(a => excludedAllergens.has(a))) return false;
-      if (timeFilter !== "all" && timeCategory(r.timeMinutes) !== timeFilter) return false;
-      if (prepFilter === "yes" && !r.requiresPrep) return false;
-      if (prepFilter === "no" && r.requiresPrep) return false;
-      if (!dietMatches(r.diet, dietFilter)) return false;
-      return true;
-    });
- 
-    if (filtered.length === 0){
-      grid.innerHTML = `<p class="empty">No hay recetas que cumplan estos filtros.</p>`;
-      return;
-    }
- 
-    filtered.forEach(r => {
-      const card = document.createElement("a");
-      card.className = "card";
-      card.href = r.file;
- 
-      const allergenBadges = r.allergens.map(id => {
-        const a = ALLERGENS.find(x => x.id === id);
-        return `<span class="badge">${a.emoji} ${a.label}</span>`;
-      }).join("");
- 
-      const dietBadge = r.diet === "vegana" ? `<span class="badge diet">🌱 Vegana</span>`
-        : r.diet === "vegetariana" ? `<span class="badge diet">🌱 Vegetariana</span>`
-        : "";
-
-      card.innerHTML = `
-        <h2>${r.title}</h2>
-        <div class="badges">
-          <span class="badge time">⏱ ${r.timeMinutes} min</span>
-          ${r.requiresPrep ? `<span class="badge prep">⚠ ${r.prepText}</span>` : ""}
-          ${dietBadge}
-          ${allergenBadges}
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
- 
+  $('searchInput').addEventListener('input', render);
   render();
 </script>
- 
+
 </body>
 </html>
- 

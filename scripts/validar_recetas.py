@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Valida la coherencia del recetario.
-
-Comprueba tres cosas que es fácil romper al añadir una receta a mano:
-
-1. Que el índice (index.html) y la carpeta recetas/ digan lo mismo:
-   ninguna receta huérfana, ningún enlace roto, metadatos con valores válidos.
-2. Que la tabla de cada receta sea un rectángulo perfecto: con rowspan y
-   colspan es muy fácil dejar un hueco y descuadrar todas las columnas.
-3. Que la numeración de pasos sea 1..N sin saltos y que totalSteps coincida.
+"""Valida el recetario. Es lo que se ejecuta en cada Pull Request.
 
 Uso:
     python scripts/validar_recetas.py
 
-Sale con código 1 si hay errores. Los avisos (warnings) no hacen fallar.
-No necesita dependencias: solo la librería estándar de Python 3.
+Comprueba lo que es fácil romper a mano y difícil de ver a ojo:
+
+1. Que los datos de cada receta estén completos y tengan valores válidos.
+2. Que la tabla sea un rectángulo perfecto: con rowspan y colspan es muy fácil
+   dejar un hueco y descuadrar todas las columnas.
+3. Que siga la notación de Cooking for Engineers, con las acciones anidadas, y que
+   los pasos vayan de 1 a N sin saltos.
+4. Que ninguna página traiga código ajeno.
+5. Que todo lo generado esté al día, es decir, que se haya ejecutado construir.py.
+
+Lo que NO comprueba es si los alérgenos y la dieta son ciertos. Eso lo revisa una
+persona, a propósito: un aviso automático daría una confianza que no merece.
+
+Sale con código 1 si hay errores. Solo usa la librería estándar de Python 3.
 """
 
 from __future__ import annotations
@@ -23,15 +27,12 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-if hasattr(sys.stdout, "reconfigure"):  # que los acentos salgan bien en la consola de Windows
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from construir import (
+    BLOQUES_A_MANO, DIR_RECETAS, INDICE, PLANTILLA, RAIZ, ErrorReceta,
+    accion_de, bloque, leer, leer_receta, leer_tabla, montar, montar_indice, orden,
+)
 
-RAIZ = Path(__file__).resolve().parent.parent
-INDICE = RAIZ / "index.html"
-DIR_RECETAS = RAIZ / "recetas"
-PLANTILLA = RAIZ / "plantilla" / "receta-plantilla.html"
-
-DIETAS_VALIDAS = {"ninguna", "vegetariana", "vegana"}
+ARREGLO = "Ejecuta `python scripts/construir.py`"
 
 errores: list[str] = []
 avisos: list[str] = []
@@ -46,370 +47,214 @@ def aviso(msg: str) -> None:
 
 
 # --------------------------------------------------------------------------
-# 1. Índice: lista ALLERGENS y base de datos RECIPES
+# Tabla, pasos y cantidades
 # --------------------------------------------------------------------------
 
-def sin_comentarios(texto: str) -> str:
-    """Quita comentarios // de final de línea sin tocar los de dentro de comillas."""
-    limpio = []
-    for linea in texto.splitlines():
-        fuera = True
-        comilla = ""
-        for i, ch in enumerate(linea):
-            if fuera and ch in "\"'":
-                fuera, comilla = False, ch
-            elif not fuera and ch == comilla and linea[i - 1] != "\\":
-                fuera = True
-            elif fuera and ch == "/" and linea[i : i + 2] == "//":
-                linea = linea[:i]
-                break
-        limpio.append(linea)
-    return "\n".join(limpio)
-
-
-def leer_bloque(texto: str, nombre: str) -> str:
-    """Devuelve el contenido del array `const NOMBRE = [ ... ];`."""
-    inicio = texto.find(f"const {nombre} = [")
-    if inicio == -1:
-        error(f"index.html: no encuentro la lista `const {nombre} = [`.")
-        return ""
-    inicio = texto.index("[", inicio)
-    profundidad = 0
-    for i in range(inicio, len(texto)):
-        if texto[i] == "[":
-            profundidad += 1
-        elif texto[i] == "]":
-            profundidad -= 1
-            if profundidad == 0:
-                return texto[inicio + 1 : i]
-    error(f"index.html: la lista `{nombre}` no está bien cerrada.")
-    return ""
-
-
-def trocear_objetos(bloque: str) -> list[str]:
-    """Parte `{...}, {...}` en objetos sueltos respetando anidamiento."""
-    objetos, profundidad, arranque = [], 0, None
-    for i, ch in enumerate(bloque):
-        if ch == "{":
-            if profundidad == 0:
-                arranque = i
-            profundidad += 1
-        elif ch == "}":
-            profundidad -= 1
-            if profundidad == 0 and arranque is not None:
-                objetos.append(bloque[arranque + 1 : i])
-                arranque = None
-    return objetos
-
-
-def campo(objeto: str, clave: str) -> str | None:
-    """Extrae `clave: valor` de un objeto JS, respetando las comillas escapadas."""
-    m = re.search(
-        rf'\b{clave}\s*:\s*("(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|[^,\n]+)', objeto
-    )
-    if not m:
-        return None
-    bruto = m.group(1).strip()
-    if len(bruto) >= 2 and bruto[0] in "\"'" and bruto[-1] == bruto[0]:
-        return re.sub(r"\\(.)", r"\1", bruto[1:-1])  # cadena: sin comillas ni escapes
-    return bruto
-
-
-def lista_campo(objeto: str, clave: str) -> list[str] | None:
-    m = re.search(rf"\b{clave}\s*:\s*\[([^\]]*)\]", objeto)
-    if not m:
-        return None
-    return [x.strip().strip("\"'") for x in m.group(1).split(",") if x.strip()]
-
-
-def comparar_con_receta(ruta, archivo: str, titulo: str | None, minutos: str | None) -> None:
-    """El título y el tiempo viven a la vez en la receta y en el índice.
-
-    Es duplicación inevitable, porque el índice no abre los archivos de receta:
-    solo enlaza a ellos. Lo único que evita que se separen es comprobarlo.
-    """
-    texto = ruta.read_text(encoding="utf-8")
-
-    m_h1 = re.search(r"<h1>(.*?)</h1>", texto, re.S)
-    if m_h1 and titulo and m_h1.group(1).strip() != titulo:
-        error(
-            f"index.html: el `title` de «{archivo}» no coincide con su <h1>.\n"
-            f"           índice: {titulo!r}\n"
-            f"           <h1>  : {m_h1.group(1).strip()!r}"
-        )
-
-    m_sub = re.search(r'<p class="subtitle">(.*?)</p>', texto, re.S)
-    if m_sub and minutos and minutos.isdigit():
-        m_min = re.search(r"(\d+)\s*min", m_sub.group(1))
-        if not m_min:
-            aviso(f"{archivo}: el subtítulo no dice los minutos; no puedo contrastar timeMinutes.")
-        elif m_min.group(1) != minutos:
-            error(
-                f"index.html: el tiempo de «{archivo}» no coincide con su subtítulo "
-                f"(índice: {minutos} min · subtítulo: {m_min.group(1)} min)."
-            )
-
-
-def validar_indice() -> list[dict]:
-    if not INDICE.exists():
-        error("No existe index.html.")
-        return []
-
-    texto = sin_comentarios(INDICE.read_text(encoding="utf-8"))
-    alergenos_validos = {
-        m.group(1) for m in re.finditer(r'id\s*:\s*"([^"]+)"', leer_bloque(texto, "ALLERGENS"))
-    }
-    if not alergenos_validos:
-        error("index.html: la lista ALLERGENS ha salido vacía.")
-
-    recetas = []
-    for objeto in trocear_objetos(leer_bloque(texto, "RECIPES")):
-        titulo = campo(objeto, "title")
-        archivo = campo(objeto, "file")
-        etiqueta = titulo or archivo or "(entrada sin título ni archivo)"
-
-        if not titulo:
-            error(f"index.html: entrada sin `title` ({archivo or '?'}).")
-        if not archivo:
-            error(f"index.html: «{etiqueta}» no tiene `file`.")
-            continue
-        if not archivo.startswith("recetas/"):
-            error(f"index.html: `file` de «{etiqueta}» debería empezar por 'recetas/'.")
-        if not (RAIZ / archivo).exists():
-            error(f"index.html: «{etiqueta}» apunta a {archivo}, que no existe.")
-
-        alergenos = lista_campo(objeto, "allergens")
-        if alergenos is None:
-            error(f"index.html: «{etiqueta}» no tiene `allergens` (usa [] si no lleva ninguno).")
-            alergenos = []
-        for a in alergenos:
-            if a not in alergenos_validos:
-                error(f"index.html: «{etiqueta}» declara el alérgeno desconocido '{a}'.")
-
-        minutos = campo(objeto, "timeMinutes")
-        if minutos is None or not minutos.isdigit():
-            error(f"index.html: «{etiqueta}» necesita `timeMinutes` como número entero.")
-
-        if (RAIZ / archivo).exists():
-            comparar_con_receta(RAIZ / archivo, archivo, titulo, minutos)
-
-        prep = campo(objeto, "requiresPrep")
-        if prep not in ("true", "false"):
-            error(f"index.html: «{etiqueta}» necesita `requiresPrep: true` o `false`.")
-        elif prep == "true" and not campo(objeto, "prepText"):
-            error(f"index.html: «{etiqueta}» tiene requiresPrep: true pero le falta `prepText`.")
-        elif prep == "false" and campo(objeto, "prepText"):
-            aviso(f"index.html: «{etiqueta}» tiene `prepText` pero requiresPrep es false; no se mostrará.")
-
-        dieta = campo(objeto, "diet")
-        if dieta not in DIETAS_VALIDAS:
-            error(
-                f"index.html: «{etiqueta}» tiene diet: '{dieta}'. "
-                f"Valores válidos: {', '.join(sorted(DIETAS_VALIDAS))}."
-            )
-
-        recetas.append({"title": titulo, "file": archivo})
-
-    # Recetas en disco que nadie ha dado de alta en el índice
-    registradas = {r["file"] for r in recetas}
-    for ruta in sorted(DIR_RECETAS.glob("*.html")):
-        rel = f"recetas/{ruta.name}"
-        if rel not in registradas:
-            error(f"{rel} existe pero no está dado de alta en la lista RECIPES de index.html.")
-
-    return recetas
-
-
-# --------------------------------------------------------------------------
-# 2. Geometría de la tabla de cada receta
-# --------------------------------------------------------------------------
-
-class TablaParser(HTMLParser):
-    """Reconstruye la rejilla de la primera <table> teniendo en cuenta los spans."""
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.en_tabla = False
-        self.tabla_hecha = False
-        self.filas: list[list[dict]] = []
-        self.pasos: list[int] = []
-
-    def handle_starttag(self, tag, attrs):
-        atributos = dict(attrs)
-        if tag == "table" and not self.tabla_hecha:
-            self.en_tabla = True
-        elif tag == "tr" and self.en_tabla:
-            self.filas.append([])
-        elif tag in ("td", "th") and self.en_tabla and self.filas:
-            def entero(clave: str) -> int:
-                try:
-                    return max(1, int(atributos.get(clave, 1)))
-                except ValueError:
-                    return 1
-
-            self.filas[-1].append({
-                "colspan": entero("colspan"),
-                "rowspan": entero("rowspan"),
-                "class": atributos.get("class", ""),
-                "step": atributos.get("data-step"),
-            })
-            if atributos.get("data-step", "").isdigit():
-                self.pasos.append(int(atributos["data-step"]))
-
-    def handle_endtag(self, tag):
-        if tag == "table" and self.en_tabla:
-            self.en_tabla, self.tabla_hecha = False, True
-
-
-def validar_geometria(nombre: str, parser: TablaParser) -> None:
-    """Coloca cada celda en la rejilla y avisa de huecos o desbordes."""
-    if not parser.filas:
+def validar_tabla(nombre: str, tabla: str) -> None:
+    celdas, finales = leer_tabla(tabla)
+    if not celdas:
         error(f"{nombre}: no encuentro ninguna tabla con filas.")
         return
 
-    ocupadas: dict[tuple[int, int], bool] = {}
-    ancho = 0
-    posiciones: list[tuple[int, int]] = []  # (fila, última columna ocupada + 1)
-
-    for f, fila in enumerate(parser.filas):
-        col = 0
-        for celda in fila:
-            while ocupadas.get((f, col)):
-                col += 1
-            for dc in range(celda["colspan"]):
-                for dr in range(celda["rowspan"]):
-                    ocupadas[(f + dr, col + dc)] = True
-            col += celda["colspan"]
-        # La fila puede terminar en celdas que vienen de un rowspan anterior
-        while ocupadas.get((f, col)):
-            col += 1
-        posiciones.append((f, col))
-        ancho = max(ancho, col)
-
-    for f, fin in posiciones:
+    ancho = max(finales)
+    for f, fin in enumerate(finales):
         if fin != ancho:
             error(
                 f"{nombre}: la fila {f + 1} de la tabla ocupa {fin} columnas y la tabla tiene {ancho}. "
-                f"Faltan {ancho - fin} celdas (normalmente <td class=\"gap\"></td>)."
+                f'Faltan {ancho - fin} celdas (normalmente <td class="gap"></td>).'
             )
-
-    # Las celdas a todo lo ancho deben declarar exactamente el ancho de la tabla
-    for f, fila in enumerate(parser.filas):
-        for celda in fila:
-            if "full" in celda["class"].split() and celda["colspan"] != ancho:
-                error(
-                    f"{nombre}: la fila {f + 1} usa class=\"full\" con colspan={celda['colspan']}, "
-                    f"pero la tabla tiene {ancho} columnas."
-                )
-
-
-def validar_receta(ruta: Path) -> None:
-    nombre = ruta.relative_to(RAIZ).as_posix()
-    texto = ruta.read_text(encoding="utf-8")
-
-    parser = TablaParser()
-    parser.feed(texto)
-    validar_geometria(nombre, parser)
-
-    # --- pasos ---
-    if parser.pasos:
-        usados = set(parser.pasos)
-        maximo = max(usados)
-        faltan = sorted(set(range(1, maximo + 1)) - usados)
-        if faltan:
-            error(f"{nombre}: faltan los pasos {faltan} (la numeración debe ser 1..N sin saltos).")
-
-        m = re.search(r"const\s+totalSteps\s*=\s*(\d+)", texto)
-        if not m:
-            error(f"{nombre}: no encuentro `const totalSteps` en el script.")
-        elif int(m.group(1)) != maximo:
+    for c in celdas:
+        if "full" in c["clases"] and c["colspan"] != ancho:
             error(
-                f"{nombre}: totalSteps = {m.group(1)} pero el data-step más alto de la tabla es {maximo}."
+                f'{nombre}: la fila {c["fila"] + 1} usa class="full" con colspan={c["colspan"]}, '
+                f"pero la tabla tiene {ancho} columnas."
             )
-    else:
+        if c["fila"] + c["rowspan"] > len(finales):
+            error(f'{nombre}: una celda de la fila {c["fila"] + 1} tiene un rowspan que se sale de la tabla.')
+
+    pasos = {c["paso"] for c in celdas if c["paso"] is not None}
+    if not pasos:
         error(f"{nombre}: ninguna celda tiene data-step; la navegación por pasos no funcionará.")
+    elif faltan := sorted(set(range(1, max(pasos) + 1)) - pasos):
+        error(f"{nombre}: faltan los pasos {faltan} (la numeración debe ser 1..N sin saltos).")
 
-    # --- comensales ---
-    m_base = re.search(r"const\s+BASE_SERVINGS\s*=\s*(\d+)", texto)
-    m_input = re.search(r'id="servingsInput"[^>]*value="(\d+)"', texto)
-    if not m_base:
-        error(f"{nombre}: falta `const BASE_SERVINGS` en el script.")
-    elif m_input and m_base.group(1) != m_input.group(1):
-        error(
-            f"{nombre}: BASE_SERVINGS = {m_base.group(1)} pero el input de comensales arranca "
-            f"en {m_input.group(1)}; las cantidades saldrían escaladas de entrada."
-        )
 
-    # --- cantidades escalables ---
-    for m in re.finditer(r'<span class="qty"([^>]*)>', texto):
-        attrs = m.group(1)
-        if "data-base=" not in attrs:
-            error(f"{nombre}: hay un <span class=\"qty\"> sin data-base; no se escalará.")
-        elif not re.search(r'data-base="[\d.]+"', attrs):
-            error(f"{nombre}: hay un data-base que no es un número: {attrs.strip()}")
+def validar_forma(nombre: str, tabla: str) -> None:
+    """La notación de Cooking for Engineers: cada acción abarca todo lo que lleva dentro."""
+    celdas, finales = leer_tabla(tabla)
+    ingredientes = [c for c in celdas if "ing" in c["clases"]]
+    acciones = [c for c in celdas if c["paso"] and "full" not in c["clases"]]
+    if not ingredientes or not acciones:
+        error(f"{nombre}: la tabla necesita ingredientes (td.ing) y acciones con data-step.")
+        return
+
+    primera = min(c["fila"] for c in ingredientes)
+    for c in celdas:
+        if "full" in c["clases"] and c["fila"] > primera:
+            error(f'{nombre}: la fila entera {c["fila"] + 1} tiene que ir arriba, antes de los ingredientes.')
+        if "gap" in c["clases"] and not accion_de(c, celdas):
+            error(f'{nombre}: el hueco de la fila {c["fila"] + 1} no lleva a ninguna acción a su derecha.')
+
+    def filas(c: dict) -> set[int]:
+        return set(range(c["fila"], c["fila"] + c["rowspan"]))
+
+    for a in acciones:
+        for b in acciones:
+            if a["col"] < b["col"] and filas(a) & filas(b) and not filas(a) <= filas(b):
+                error(
+                    f'{nombre}: el paso {b["paso"]} (fila {b["fila"] + 1}) recoge solo una parte del paso '
+                    f'{a["paso"]}. Una acción tiene que abarcar entera cada mezcla que lleva dentro.'
+                )
+    ultima = max(acciones, key=lambda c: c["col"])
+    if filas(ultima) != set(range(primera, len(finales))):
+        error(f"{nombre}: la última acción tiene que abarcar todos los ingredientes.")
+
+
+def validar_cantidades(nombre: str, texto: str) -> None:
+    for attrs in re.findall(r'<span class="qty"([^>]*)>', texto):
+        if not re.search(r'data-base="\d+(\.\d+)?"', attrs):
+            error(f'{nombre}: hay un <span class="qty"> sin un data-base numérico: {attrs.strip()}')
         if "data-unit=" not in attrs:
-            aviso(f"{nombre}: hay un <span class=\"qty\"> sin data-unit.")
+            aviso(f'{nombre}: hay un <span class="qty"> sin data-unit.')
 
-    # --- cabecera ---
-    if not re.search(r"<title>[^<]+</title>", texto):
-        error(f"{nombre}: falta el <title> de la página.")
-    else:
-        m_t = re.search(r"<title>(.*?)</title>", texto, re.S)
-        m_h = re.search(r"<h1>(.*?)</h1>", texto, re.S)
-        if m_t and m_h and m_t.group(1).strip() != m_h.group(1).strip():
-            error(
-                f"{nombre}: el <title> y el <h1> no dicen lo mismo "
-                f"({m_t.group(1).strip()!r} vs {m_h.group(1).strip()!r})."
-            )
-    if 'lang="es"' not in texto:
-        aviso(f"{nombre}: el <html> no declara lang=\"es\".")
 
-    # --- marca ---
-    if "assets/icono.svg" not in texto:
-        error(f'{nombre}: falta el favicon (<link rel="icon" href="../assets/icono.svg">).')
-    if 'name="viewport"' not in texto:
-        error(f"{nombre}: falta el <meta name=\"viewport\">; en el móvil se vería diminuta.")
+def validar_subtitulo(nombre: str, titulo: str, minutos: int) -> None:
+    subtitulo = re.search(r'<p class="subtitle">(.*?)</p>', titulo, re.S)
+    if not subtitulo:
+        error(f'{nombre}: falta el <p class="subtitle"> en el bloque TITULO.')
+        return
+    m = re.search(r"(\d+)\s*min", subtitulo[1])
+    if not m:
+        aviso(f"{nombre}: el subtítulo no dice los minutos; no puedo contrastar receta:tiempo.")
+    elif int(m[1]) != minutos:
+        error(f"{nombre}: el subtítulo dice {m[1]} min y receta:tiempo dice {minutos}.")
 
-    # --- vuelta al índice ---
-    if 'class="back"' not in texto:
-        error(
-            f"{nombre}: falta el enlace de vuelta al índice "
-            f'(<a class="back" href="../index.html">◀ Todas las recetas</a>, antes del <h1>).'
-        )
-    elif not re.search(r'class="back"[^>]*href="\.\./index\.html"', texto):
-        error(f'{nombre}: el enlace .back debería apuntar a "../index.html".')
+
+# --------------------------------------------------------------------------
+# Seguridad: que en una receta no se cuele código
+# --------------------------------------------------------------------------
+
+ETIQUETAS_PROHIBIDAS = {
+    "iframe", "object", "embed", "form", "base", "applet", "frame", "svg", "math", "template",
+}
+ORIGENES_PERMITIDOS = ("https://fonts.googleapis.com",)
+# Atributos que cargan algo por sí solos o ejecutan código al pulsarlos
+ATRIBUTOS_URL = {"src", "srcset", "href", "xlink:href", "action", "formaction", "poster", "data", "background"}
+
+
+class SeguridadParser(HTMLParser):
+    """Anota todo lo que podría ejecutar código o cargar recursos de fuera."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.problemas: list[str] = []
+        self.scripts: list[str] = []
+        self.en_script = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ETIQUETAS_PROHIBIDAS:
+            self.problemas.append(f"usa <{tag}>, que no está permitido")
+        if tag == "script":
+            self.en_script = True
+            self.scripts.append("")
+        for clave, valor in attrs:
+            # Los navegadores ignoran espacios y saltos dentro de "java script:"
+            limpio = re.sub(r"[\x00-\x20]+", "", valor or "").lower()
+            if clave.startswith("on"):
+                self.problemas.append(f"<{tag}> lleva el atributo {clave}, que ejecuta código")
+            elif clave == "http-equiv":
+                self.problemas.append(f"<{tag}> lleva http-equiv, que puede redirigir la página")
+            elif clave == "style" and ("url(" in limpio or "\\" in limpio):
+                self.problemas.append(f"<{tag}> carga recursos desde su atributo style")
+            elif clave in ATRIBUTOS_URL:
+                if tag == "script":
+                    self.problemas.append("carga un <script> externo")
+                elif re.match(r"(javascript|data|vbscript):", limpio):
+                    self.problemas.append(f"<{tag}> tiene un {clave} que ejecuta código")
+                elif tag == "a" and limpio.startswith("https://"):
+                    pass  # enlazar a otra web no carga nada: se ve al revisar
+                elif re.match(r"([a-z][a-z0-9+.-]*:|[/\\]{2})", limpio) and not any(
+                    limpio == o or limpio.startswith(o + "/") for o in ORIGENES_PERMITIDOS
+                ):
+                    self.problemas.append(f"<{tag}> carga algo de fuera: {valor}")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.en_script = False
+
+    def handle_data(self, data):
+        if self.en_script:
+            self.scripts[-1] += data
+
+
+def validar_seguridad(nombre: str, texto: str) -> None:
+    parser = SeguridadParser()
+    parser.feed(texto)
+    parser.close()
+    for problema in parser.problemas:
+        error(f"{nombre}: {problema}.")
+    if len(parser.scripts) != 1:
+        error(f"{nombre}: tiene {len(parser.scripts)} <script>; debe haber exactamente uno.")
+    for css in re.findall(r"<style[^>]*>(.*?)</style>", texto, re.S | re.I):
+        if re.search(r"url\s*\(|@import|\\\\", css, re.I):
+            error(f"{nombre}: los estilos cargan recursos con url() o @import.")
+
+
+def validar_bloques(nombre: str, texto: str) -> None:
+    """Lo escrito a mano es contenido: ni estilos ni scripts, que son de la plantilla."""
+    for b in BLOQUES_A_MANO:
+        if re.search(r"<\s*/?\s*(script|style|link)\b", bloque(texto, b), re.I):
+            error(f"{nombre}: el bloque {b} lleva <script>, <style> o <link>. Eso va solo en la plantilla.")
 
 
 # --------------------------------------------------------------------------
 
+def validar_receta(ruta: Path) -> dict | None:
+    nombre = ruta.relative_to(RAIZ).as_posix()
+    texto = leer(ruta)
+    validar_seguridad(nombre, texto)
+    try:
+        receta = leer_receta(ruta)
+        validar_bloques(nombre, texto)
+        validar_tabla(nombre, bloque(texto, "TABLA"))
+        validar_forma(nombre, bloque(texto, "TABLA"))
+        validar_cantidades(nombre, texto)
+        validar_subtitulo(nombre, bloque(texto, "TITULO"), receta["tiempo"])
+        if montar(ruta, receta) != texto:
+            error(f"{nombre}: no coincide con la plantilla o con sus datos. {ARREGLO}.")
+    except ErrorReceta as e:
+        error(f"{nombre}: {e}.")
+        return None
+    return receta
+
+
 def main() -> int:
-    if not DIR_RECETAS.is_dir():
-        print("No existe la carpeta recetas/.")
-        return 1
-
-    recetas = validar_indice()
     archivos = sorted(DIR_RECETAS.glob("*.html"))
-    for ruta in archivos:
-        validar_receta(ruta)
+    recetas = [r for r in map(validar_receta, archivos) if r]
+    # La plantilla también: si se rompe, todas las recetas nuevas nacerían rotas
+    validar_receta(PLANTILLA)
 
-    # La plantilla también se valida: si se rompe, todas las recetas nuevas
-    # nacerían rotas.
-    if PLANTILLA.exists():
-        validar_receta(PLANTILLA)
-    else:
-        aviso(f"No encuentro la plantilla en {PLANTILLA.relative_to(RAIZ)}.")
+    validar_seguridad("index.html", leer(INDICE))
+    if len(recetas) == len(archivos):
+        try:
+            if montar_indice(sorted(recetas, key=orden)) != leer(INDICE):
+                error(f"index.html: la lista de recetas no está al día. {ARREGLO}.")
+        except ErrorReceta as e:
+            error(f"{e}.")
 
-    for a in avisos:
+    for a in dict.fromkeys(avisos):
         print(f"  aviso  {a}")
+    errores[:] = dict.fromkeys(errores)  # el mismo fallo no se cuenta dos veces
     for e in errores:
         print(f"  ERROR  {e}")
-
-    print()
-    print(f"{len(archivos)} recetas en disco · {len(recetas)} dadas de alta en el índice")
+    print(f"\n{len(archivos)} recetas")
     if errores:
         print(f"{len(errores)} error(es). Corrígelos antes de abrir el PR.")
         return 1
-    print("Todo correcto." + (f" ({len(avisos)} aviso(s) sin importancia)" if avisos else ""))
+    print("Todo correcto.")
     return 0
 
 

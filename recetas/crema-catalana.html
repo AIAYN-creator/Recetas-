@@ -3,262 +3,425 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="../assets/icono.svg">
-<link rel="apple-touch-icon" href="../assets/icono-180.png">
+
+<!-- DATOS -->
+<meta name="receta:tiempo" content="25">
+<meta name="receta:preparacion" content="Enfriar en la nevera mínimo 3h antes de quemar el azúcar y servir">
+<meta name="receta:alergenos" content="huevo, lacteos">
+<meta name="receta:dieta" content="vegetariana">
+<!-- FIN DATOS -->
+
+<!-- SOCIAL -->
 <title>Crema Catalana</title>
+<meta name="description" content="25 min · Enfriar en la nevera mínimo 3h antes de quemar el azúcar y servir · Vegetariana. Paso a paso, en una sola tabla.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mi Recetario">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Crema Catalana">
+<meta property="og:description" content="25 min · Enfriar en la nevera mínimo 3h antes de quemar el azúcar y servir · Vegetariana. Paso a paso, en una sola tabla.">
+<meta property="og:url" content="https://aiayn-creator.github.io/Recetas-/recetas/crema-catalana.html">
+<meta property="og:image" content="https://aiayn-creator.github.io/Recetas-/assets/social/crema-catalana.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Crema Catalana">
+<meta name="twitter:card" content="summary_large_image">
+<!-- FIN SOCIAL -->
+<link rel="icon" type="image/svg+xml" href="../assets/icono.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icono-32.png">
+<link rel="apple-touch-icon" href="../assets/icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* --- paleta corporativa: reutilizable en otros proyectos --- */
-    --brand-red: #b3312c;
-    --brand-red-light: #e2c78a; /* usado como borde de acento, ver --gold */
-    --brand-gold: #d1a355;
-    --brand-bg: #1a1210;
-    --brand-bg-soft: #2b1c19;
-    --brand-text: #f5ece4;
-    --brand-text-dim: #c9b8ae;
-
-    --bg: var(--brand-bg);
-    --line: #4a2e28;
-    --line-soft: var(--brand-bg-soft);
-    --text: var(--brand-text);
-    --text-dim: var(--brand-text-dim);
-    --highlight: var(--brand-red);
-    --highlight-border: var(--brand-gold);
+    color-scheme: light dark;
+    --fondo: #e9eef6;
+    --azulejo: #ffffff;
+    --tinta: #14203a;
+    --tinta-suave: #51607c;
+    --junta: #cdd7e6;
+    --linea: #1f47a6;
+    --cobalto-claro: #d3dff6;
+    --enlace: #1f47a6;
+    --azafran: #ffc021;
+    --azafran-claro: #fff0c4;
+    --tomate: #b92d1b;
+    --panel: #14203a;
   }
-  * { box-sizing: border-box; }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --fondo: #0c1322;
+      --azulejo: #18233c;
+      --tinta: #edf2fb;
+      --tinta-suave: #a6b4cf;
+      --junta: #2b3959;
+      --linea: #5f86e6;
+      --cobalto-claro: #22335c;
+      --enlace: #a4c0ff;
+      --azafran-claro: #4a3c12;
+      --tomate: #ff9b88;
+      --panel: #1c2946;
+    }
+  }
+  *{ box-sizing: border-box; }
   body{
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Work Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
     margin: 0;
-    padding: 28px 16px 80px;
+    padding: 20px 20px var(--alto-panel, 150px);
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 400 1.0625rem/1.5 "Figtree", "Segoe UI", system-ui, sans-serif;
   }
-  h1{
-    font-family: "Bebas Neue", "Work Sans", sans-serif;
-    font-weight: 400;
-    letter-spacing: 1px;
-    text-align: center;
-    font-size: 2.4rem;
-    color: var(--brand-gold);
-    margin: 0 0 4px;
-  }
-  .subtitle{ text-align: center; color: var(--text-dim); font-size: .9rem; margin: 0 0 18px; }
+  .hoja{ max-width: 1240px; margin: 0 auto; }
+  a{ color: var(--enlace); }
+  :focus-visible{ outline: 3px solid var(--azafran); outline-offset: 2px; }
+
   .back{
     display: inline-block;
-    color: var(--text-dim);
+    padding: 8px 0;
+    font-weight: 700;
     text-decoration: none;
-    font-size: .85rem;
-    margin-bottom: 8px;
   }
-  .back:hover{ color: var(--brand-gold); }
+  .back:hover{ text-decoration: underline; }
 
-  .servings{
-    max-width: 1100px;
-    margin: 0 auto 22px;
+  h1, h2{ font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; text-wrap: balance; }
+  h1{
+    margin: 10px 0 8px;
+    max-width: 20ch;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -.02em;
+  }
+  .subtitle{ margin: 0 0 22px; max-width: 65ch; color: var(--tinta-suave); }
+
+  .ficha{
     display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    font-size: .95rem;
+    flex-wrap: wrap;
+    gap: 14px 36px;
+    margin: 0 0 24px;
+    padding: 16px 0;
+    border-top: 2px solid var(--junta);
+    border-bottom: 2px solid var(--junta);
   }
-  .servings button{
-    width: 30px; height: 30px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: var(--line-soft);
-    color: var(--text);
-    font-size: 1rem;
-    cursor: pointer;
-  }
-  .servings input{
-    width: 42px;
-    text-align: center;
-    background: var(--line-soft);
-    border: 1px solid var(--line);
-    color: var(--text);
-    border-radius: 6px;
-    padding: 4px;
-    font-family: inherit;
-    font-size: .95rem;
-  }
+  .ficha div{ max-width: 44ch; }
+  .ficha dt{ font-size: .875rem; color: var(--tinta-suave); }
+  .ficha dd{ margin: 0; font-weight: 700; }
+  .ficha .aviso{ color: var(--tomate); }
 
-  .table-wrap{
-    max-width: 1400px;
-    margin: 0 auto;
-    overflow-x: auto;
+  .servings{ display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+  .servings label{ margin-right: 6px; font-weight: 700; }
+  .servings button, .servings input{
+    height: 44px;
+    border: 2px solid var(--junta);
+    border-radius: 6px;
+    background: var(--azulejo);
+    color: var(--tinta);
+    font: inherit;
+    font-weight: 700;
   }
+  .servings button{ width: 44px; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+  .servings button:hover{ border-color: var(--enlace); }
+  .servings input{ width: 68px; text-align: center; appearance: textfield; }
+  .servings input::-webkit-inner-spin-button{ display: none; }
+
+  /* La tabla, en la notación de Cooking for Engineers: solo líneas. Un hueco no
+     tiene línea a la derecha, así que queda abierto hacia la acción que lo recoge. */
+  .table-wrap{ overflow-x: auto; margin: 0 -20px; padding: 0 20px 10px; }
   table{
     width: 100%;
-    min-width: 900px;
-    border-collapse: collapse;
-    border: 2px solid var(--line);
-    background: var(--bg);
+    border: 3px solid var(--linea);
+    border-bottom-width: 1px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--azulejo);
   }
   td{
-    border-width: 0 1px 1px 0;
-    border-style: solid;
-    border-color: var(--line-soft);
-    padding: 12px 14px;
-    font-size: .88rem;
+    min-width: 116px;
+    padding: 9px 12px;
+    border: solid var(--linea);
+    border-width: 0 2px 2px 0;
+    font-size: .9375rem;
     line-height: 1.35;
+    text-align: center;
     vertical-align: middle;
-    transition: background .25s, border-color .25s;
+    transition: background-color .2s, color .2s;
   }
-  td.full{ text-align: center; font-weight: 700; background: rgba(255,255,255,0.03); }
-  td.ing{ text-align: left; }
-  td.prep{ text-align: center; color: var(--text-dim); }
-  td.cook{ text-align: center; color: var(--text); font-weight: 600; }
-  td.gap{ border-right: none; }
-  td.final{ text-align: center; font-weight: 600; }
-
-  .qty{ color: var(--brand-gold); font-weight: 700; }
-
-  td.active{
-    background: var(--highlight);
-    color: #fff;
-    border: 2px solid var(--highlight-border);
+  td.ing{
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 136px;
+    background: var(--azulejo);
+    text-align: left;
   }
-  td.active .qty{ color: #fff; text-decoration: underline; }
+  td.prep{ color: var(--tinta-suave); }
+  td.cook{ font-weight: 600; }
+  td.final{ border-right: 0; font-weight: 700; }
+  td.full{ border-right: 0; font-weight: 700; text-align: left; }
+  td.full > span{ display: inline-block; position: sticky; left: 12px; max-width: min(75ch, calc(100vw - 70px)); }
+  td.gap{ min-width: 0; padding: 0; border-right: 0; }
+  td[data-step]{ cursor: pointer; }
+  .qty{ font-weight: 700; color: var(--enlace); }
+  td.hecho{ background: var(--cobalto-claro); }
+  td.entra{ background: var(--azafran-claro); }
+  td.active{ background: var(--azafran); color: #14203a; font-weight: 700; }
 
+  .notes{ max-width: 75ch; margin: 34px 0 0; }
+  .notes h2{ margin: 0 0 10px; font-size: 1.625rem; font-weight: 700; }
+  .notes ul{ margin: 0; padding: 0; list-style: none; }
+  .notes li{ padding: 12px 0; border-top: 2px solid var(--junta); }
+
+  /* El paso actual, siempre a la vista: en el móvil no hay que perseguir la tabla */
   .nav{
     position: fixed;
-    bottom: 0; left: 0; right: 0;
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    padding: 14px;
-    background: rgba(26,18,16,0.95);
-    border-top: 1px solid var(--line);
-  }
-  .nav button{
-    font-size: 1rem;
-    padding: 10px 20px;
-    border-radius: 8px;
-    border: 1px solid var(--brand-red);
-    background: var(--brand-red);
+    inset: auto 0 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 16px max(20px, calc((100vw - 1240px) / 2)) calc(14px + env(safe-area-inset-bottom));
+    background: var(--panel);
     color: #fff;
-    cursor: pointer;
-    font-weight: 600;
   }
-  .nav button:disabled{ opacity: .35; cursor: default; background: var(--line-soft); border-color: var(--line); }
-  .nav .label{
-    align-self: center;
-    color: var(--text-dim);
-    font-size: .85rem;
-    min-width: 160px;
-    text-align: center;
+  .avance{ position: absolute; inset: 0 0 auto; height: 5px; background: rgba(255,255,255,.18); }
+  .avance span{ display: block; height: 100%; background: var(--azafran); transition: width .25s; }
+  .paso{ max-height: 34vh; overflow-y: auto; }
+  .paso p{ margin: 0; }
+  .label{ font-size: .875rem; color: #c3cfe6; }
+  .paso .texto{ max-width: 90ch; font-weight: 700; line-height: 1.35; }
+  .paso .texto + .texto{ margin-top: 4px; }
+  .paso .entran{ margin-top: 4px; font-size: .9375rem; line-height: 1.35; color: var(--azafran); }
+  .nav button{
+    min-height: 48px;
+    padding: 0 20px;
+    border: 2px solid var(--azafran);
+    border-radius: 6px;
+    background: var(--azafran);
+    color: #14203a;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav #prevBtn{ background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+  .nav button:disabled{ opacity: .35; cursor: default; }
+
+  @media (max-width: 720px){
+    .nav{ grid-template-columns: 1fr 1fr; padding-left: 16px; padding-right: 16px; }
+    .paso{ grid-column: 1 / -1; grid-row: 1; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition: none !important; } }
+  @media print{
+    .nav, .back, .servings button{ display: none; }
+    body{ padding: 0; }
+    td.active, td.hecho, td.entra{ background: none; }
   }
 </style>
 </head>
 <body>
+<div class="hoja">
 
-<a class="back" href="../index.html">◀ Todas las recetas</a>
+<a class="back" href="../index.html">← Todas las recetas</a>
 
+<!-- TITULO -->
 <h1>Crema Catalana</h1>
 <p class="subtitle">~25 min activos + mínimo 3h de nevera</p>
+<!-- FIN TITULO -->
 
+<!-- FICHA -->
+<dl class="ficha">
+  <div><dt>Tiempo activo</dt><dd>25 min</dd></div>
+  <div class="aviso"><dt>Requiere preparación previa</dt><dd>Enfriar en la nevera mínimo 3h antes de quemar el azúcar y servir</dd></div>
+  <div><dt>Dieta</dt><dd>Vegetariana</dd></div>
+  <div><dt>Alérgenos</dt><dd>Huevo, Lácteos</dd></div>
+</dl>
+<!-- FIN FICHA -->
+
+<!-- RACIONES -->
 <div class="servings">
-  <span>Comensales:</span>
-  <button id="minusBtn">−</button>
-  <input type="number" id="servingsInput" value="4" min="1" max="20">
-  <button id="plusBtn">+</button>
+  <label for="servingsInput">Comensales</label>
+  <button type="button" id="minusBtn" aria-label="Menos">−</button>
+  <input type="number" id="servingsInput" value="4" data-base="4" min="1" step="1" inputmode="numeric">
+  <button type="button" id="plusBtn" aria-label="Más">+</button>
 </div>
+<!-- FIN RACIONES -->
 
 <div class="table-wrap">
+<!-- TABLA -->
 <table>
-  <tr><td class="full" data-step="1" colspan="8">Reservar unas cucharadas de la leche fría para disolver la maicena</td></tr>
-
+  <tr><td class="full" data-step="1" colspan="5">Reservar unas cucharadas de la leche fría para disolver la maicena</td></tr>
   <tr>
     <td class="ing"><span class="qty" data-base="500" data-unit="ml">500</span> ml leche entera</td>
-    <td class="prep" data-step="2" rowspan="3">tener listo</td>
     <td class="cook" data-step="2" rowspan="3">calentar en un cazo sin llegar a hervir, dejar infusionar 10 min y colar</td>
-    <td class="gap"></td><td class="gap"></td><td class="gap"></td><td class="gap"></td>
+    <td class="cook" data-step="3" rowspan="6">añadir la leche colada poco a poco sin dejar de batir, y cocer a fuego bajo removiendo 8–10 min hasta que espese, sin que hierva</td>
+    <td class="cook" data-step="4" rowspan="6">repartir la crema en cazuelitas y dejar enfriar en la nevera mínimo 3h</td>
     <td class="final" data-step="5" rowspan="7">Justo antes de servir, espolvorear el azúcar y quemar con soplete o hierro caliente hasta caramelizar · servir enseguida para que la costra esté crujiente</td>
   </tr>
   <tr>
     <td class="ing"><span class="qty" data-base="1" data-unit="ud" data-decimals="0">1</span> rama de canela</td>
-    <td class="gap"></td><td class="gap"></td><td class="gap"></td><td class="gap"></td>
   </tr>
   <tr>
     <td class="ing"><span class="qty" data-base="1" data-unit="ud" data-decimals="0">1</span> piel de limón, en tiras</td>
-    <td class="gap"></td><td class="gap"></td><td class="gap"></td><td class="gap"></td>
   </tr>
-
   <tr>
     <td class="ing"><span class="qty" data-base="4" data-unit="ud" data-decimals="0">4</span> yemas de huevo</td>
-    <td class="gap"></td><td class="gap"></td>
-    <td class="prep" data-step="3" rowspan="3">batir las yemas con el azúcar / disolver la maicena en la leche fría reservada</td>
-    <td class="cook" data-step="3" rowspan="3">añadir la leche colada poco a poco sin dejar de batir, y cocer a fuego bajo removiendo 8–10 min hasta que espese, sin que hierva</td>
-    <td class="gap"></td><td class="gap"></td>
+    <td class="prep" data-step="3" rowspan="2">batir las yemas con el azúcar</td>
   </tr>
   <tr>
     <td class="ing"><span class="qty" data-base="100" data-unit="g">100</span> g azúcar</td>
-    <td class="gap"></td><td class="gap"></td>
-    <td class="gap"></td><td class="gap"></td>
   </tr>
   <tr>
     <td class="ing"><span class="qty" data-base="30" data-unit="g">30</span> g maicena</td>
-    <td class="gap"></td><td class="gap"></td>
-    <td class="gap"></td><td class="gap"></td>
+    <td class="prep" data-step="3">disolver en la leche fría reservada</td>
   </tr>
-
   <tr>
     <td class="ing"><span class="qty" data-base="50" data-unit="g">50</span> g azúcar, para quemar</td>
-    <td class="gap"></td><td class="gap"></td><td class="gap"></td><td class="gap"></td>
-    <td class="prep" data-step="4">tener lista</td>
-    <td class="cook" data-step="4">repartir la crema en cazuelitas y dejar enfriar en la nevera mínimo 3h</td>
+    <td class="gap" colspan="3"></td>
   </tr>
 </table>
+<!-- FIN TABLA -->
 </div>
 
-<div class="nav">
-  <button id="prevBtn">◀ Paso anterior</button>
-  <span class="label" id="stepLabel">Paso 1 de 5</span>
-  <button id="nextBtn">Paso siguiente ▶</button>
+<!-- NOTAS -->
+<!-- FIN NOTAS -->
+
+</div>
+
+<div class="nav" role="region" aria-label="Paso actual">
+  <div class="avance"><span id="avance"></span></div>
+  <button type="button" id="prevBtn">Anterior</button>
+  <div class="paso" aria-live="polite">
+    <p class="label" id="stepLabel"></p>
+    <div id="stepText"></div>
+  </div>
+  <button type="button" id="nextBtn">Siguiente</button>
 </div>
 
 <script>
-  // --- navegación de pasos ---
-  const totalSteps = 5;
-  let current = 1;
-  const cells = document.querySelectorAll('[data-step]');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  const label = document.getElementById('stepLabel');
+  const $ = id => document.getElementById(id);
+  // Para cuántas raciones están escritas las cantidades data-base, y de cuántas
+  // en cuántas suman los botones. Son 4 comensales salvo que la receta diga otra cosa.
+  const BASE_SERVINGS = Number($('servingsInput').dataset.base);
+  const SALTO = Number($('servingsInput').step);
+  const wrap = document.querySelector('.table-wrap');
+  const nav = document.querySelector('.nav');
 
-  function renderStep(){
-    cells.forEach(c => c.classList.toggle('active', Number(c.dataset.step) === current));
-    label.textContent = `Paso ${current} de ${totalSteps}`;
-    prevBtn.disabled = current === 1;
-    nextBtn.disabled = current === totalSteps;
-  }
-  prevBtn.addEventListener('click', () => { if (current > 1) current--; renderStep(); });
-  nextBtn.addEventListener('click', () => { if (current < totalSteps) current++; renderStep(); });
-  renderStep();
-
-  // --- escalado de comensales ---
-  const BASE_SERVINGS = 4;
-  const servingsInput = document.getElementById('servingsInput');
-  const minusBtn = document.getElementById('minusBtn');
-  const plusBtn = document.getElementById('plusBtn');
-  const qtyEls = document.querySelectorAll('.qty');
-
-  function renderServings(){
-    const servings = Math.max(1, Number(servingsInput.value) || BASE_SERVINGS);
-    const factor = servings / BASE_SERVINGS;
-    qtyEls.forEach(el => {
-      const base = Number(el.dataset.base);
-      const decimals = el.dataset.decimals !== undefined ? Number(el.dataset.decimals) : 1;
-      const scaled = base * factor;
-      el.textContent = decimals === 0 ? Math.round(scaled) : scaled.toFixed(decimals);
+  // --- posición real de cada celda, contando rowspan y colspan ---
+  const ocupadas = new Set();
+  const ingredientes = [];   // fila -> celda del ingrediente
+  const celdas = [];         // celdas con paso: { el, paso, fila, col, filas }
+  const huecos = [];         // celdas vacías: esperan a la acción de su derecha
+  [...document.querySelector('table').rows].forEach((tr, fila) => {
+    let col = 0;
+    [...tr.cells].forEach(el => {
+      while (ocupadas.has(fila + ',' + col)) col++;
+      for (let f = 0; f < el.rowSpan; f++)
+        for (let c = 0; c < el.colSpan; c++) ocupadas.add((fila + f) + ',' + (col + c));
+      if (el.classList.contains('ing')) ingredientes[fila] = el;
+      if (el.dataset.step) celdas.push({ el, paso: Number(el.dataset.step), fila, col, filas: el.rowSpan });
+      if (el.classList.contains('gap')) huecos.push({ el, fila, hasta: col + el.colSpan });
+      col += el.colSpan;
     });
+  });
+  huecos.forEach(h => {
+    h.paso = celdas.find(c => c.col === h.hasta && c.fila <= h.fila && h.fila < c.fila + c.filas)?.paso;
+  });
+  const totalSteps = Math.max(...celdas.map(c => c.paso));
+
+  // En qué paso entra cada ingrediente: el primero que toca su fila
+  const entraEn = ingredientes.map((_, fila) => Math.min(
+    ...celdas.filter(c => c.fila <= fila && fila < c.fila + c.filas).map(c => c.paso)
+  ));
+
+  // El texto de las filas enteras se queda a la vista al desplazar la tabla
+  document.querySelectorAll('td.full').forEach(td => {
+    const span = document.createElement('span');
+    span.append(...td.childNodes);
+    td.append(span);
+  });
+
+  // --- pasos ---
+  let current = 1;
+  function linea(clase, texto){
+    const p = document.createElement('p');
+    p.className = clase;
+    p.textContent = texto;
+    return p;
   }
-  minusBtn.addEventListener('click', () => { servingsInput.value = Math.max(1, Number(servingsInput.value) - 1); renderServings(); });
-  plusBtn.addEventListener('click', () => { servingsInput.value = Number(servingsInput.value) + 1; renderServings(); });
-  servingsInput.addEventListener('input', renderServings);
+  function renderStep(mover){
+    [...celdas, ...huecos].forEach(c => {
+      c.el.classList.toggle('active', c.paso === current);
+      c.el.classList.toggle('hecho', c.paso < current);
+    });
+    ingredientes.forEach((el, fila) => el.classList.toggle('entra', entraEn[fila] === current));
+
+    const activas = celdas.filter(c => c.paso === current).sort((a, b) => a.col - b.col || a.fila - b.fila);
+    const textos = activas.map(c => c.el.textContent.trim()).filter(t => t !== '—');
+    const entran = ingredientes.filter((_, fila) => entraEn[fila] === current).map(el => el.textContent.trim());
+    $('stepLabel').textContent = `Paso ${current} de ${totalSteps}`;
+    $('stepText').replaceChildren(
+      ...textos.map(t => linea('texto', t[0].toUpperCase() + t.slice(1))),
+      ...(entran.length ? [linea('entran', 'Entra: ' + entran.join(' + '))] : [])
+    );
+    $('avance').style.width = 100 * current / totalSteps + '%';
+    $('prevBtn').disabled = current === 1;
+    $('nextBtn').disabled = current === totalSteps;
+    document.body.style.setProperty('--alto-panel', nav.offsetHeight + 28 + 'px');
+
+    if (mover && activas.length){
+      const el = activas[0].el, r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      const fijo = ingredientes.find(Boolean)?.offsetWidth ?? 0;
+      if (!el.classList.contains('full')) wrap.scrollLeft += r.left - w.left - fijo - 26;
+      const libre = innerHeight - nav.offsetHeight;
+      if (r.top < 12 || Math.min(r.bottom, r.top + 120) > libre) scrollBy(0, r.top - Math.max(12, libre / 4));
+    }
+  }
+  function irA(paso){
+    const destino = Math.min(totalSteps, Math.max(1, paso));
+    if (destino === current) return;
+    current = destino;
+    renderStep(true);
+  }
+  $('prevBtn').addEventListener('click', () => irA(current - 1));
+  $('nextBtn').addEventListener('click', () => irA(current + 1));
+  celdas.forEach(c => c.el.addEventListener('click', () => irA(c.paso)));
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') irA(current + 1);
+    if (e.key === 'ArrowLeft') irA(current - 1);
+  });
+  addEventListener('resize', () => renderStep(false));
+
+  // --- cantidades ---
+  function formatear(valor, decimales){
+    if (decimales === '0') return String(Math.max(1, Math.round(valor)));   // huevos, dientes de ajo
+    return String(Number(valor.toFixed(valor < 1 ? 2 : valor < 100 ? 1 : 0))).replace('.', ',');
+  }
+  function renderServings(){
+    const factor = Math.max(1, Number($('servingsInput').value) || BASE_SERVINGS) / BASE_SERVINGS;
+    document.querySelectorAll('.qty').forEach(el => {
+      el.textContent = formatear(Number(el.dataset.base) * factor, el.dataset.decimals);
+    });
+    renderStep(false);
+  }
+  function sumar(n){
+    const v = Number($('servingsInput').value) || BASE_SERVINGS;
+    // Siempre a un múltiplo del salto: desde 50, de 34 en 34, a 68 o a 34
+    const saltos = n > 0 ? Math.floor(v / SALTO) + 1 : Math.ceil(v / SALTO) - 1;
+    $('servingsInput').value = SALTO * Math.max(1, saltos);
+    renderServings();
+  }
+  $('minusBtn').addEventListener('click', () => sumar(-1));
+  $('plusBtn').addEventListener('click', () => sumar(1));
+  $('servingsInput').addEventListener('input', renderServings);
   renderServings();
+
+  // --- que no se apague la pantalla mientras se cocina ---
+  async function mantenerPantalla(){
+    try { if (document.visibilityState === 'visible') await navigator.wakeLock?.request('screen'); }
+    catch { /* sin batería o sin permiso: la pantalla se comporta como siempre */ }
+  }
+  document.addEventListener('visibilitychange', mantenerPantalla);
+  mantenerPantalla();
 </script>
 
 </body>
