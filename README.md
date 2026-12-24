@@ -10,12 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://aiayn-creator.github.io/Recetas-/">
+  <a href="https://aiayn-creator.github.io/Recetas-/assets/teaser.mp4">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="assets/captura.png">
       <img src="assets/teaser.webp" width="100%" alt="Una receta escrita en un párrafo larguísimo se ordena sola en una tabla. Después, el botón Siguiente ilumina cada paso y las cantidades cambian al pasar de 4 a 6 comensales.">
     </picture>
   </a>
+  <br>
+  <a href="https://aiayn-creator.github.io/Recetas-/assets/teaser.mp4">▶ Verlo con música y narración (25 s)</a>
 </p>
 
 Cada receta es una sola tabla. A la izquierda, los ingredientes; hacia la
@@ -25,6 +27,7 @@ notación de [Cooking for Engineers](https://www.cookingforengineers.com/).
 
 - **Paso a paso.** Con *Siguiente* se ilumina el paso actual, y abajo lees qué hay
   que hacer y qué ingredientes entran. La pantalla no se apaga mientras cocinas.
+- **A tu pantalla.** La tabla se ajusta para que quepa entera, y puedes acercarla o alejarla.
 - **Cantidades a medida**, para los comensales que seáis o las galletas que quieras.
 - **Sin sorpresas.** Alérgenos, dieta y preparación previa, a la vista antes de empezar.
 
