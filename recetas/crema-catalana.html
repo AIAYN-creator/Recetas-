@@ -62,6 +62,7 @@
       --panel: #1c2946;
     }
   }
+  :root{ --ancho: 1720px; }
   *{ box-sizing: border-box; }
   body{
     margin: 0;
@@ -70,7 +71,7 @@
     color: var(--tinta);
     font: 400 1.0625rem/1.5 "Figtree", "Segoe UI", system-ui, sans-serif;
   }
-  .hoja{ max-width: 1240px; margin: 0 auto; }
+  .hoja{ max-width: var(--ancho); margin: 0 auto; }
   a{ color: var(--enlace); }
   :focus-visible{ outline: 3px solid var(--azafran); outline-offset: 2px; }
 
@@ -107,9 +108,10 @@
   .ficha dd{ margin: 0; font-weight: 700; }
   .ficha .aviso{ color: var(--tomate); }
 
-  .servings{ display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+  .mandos{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; margin: 0 0 14px; }
+  .servings, .zoom{ display: flex; align-items: center; gap: 8px; }
   .servings label{ margin-right: 6px; font-weight: 700; }
-  .servings button, .servings input{
+  .mandos button, .servings input{
     height: 44px;
     border: 2px solid var(--junta);
     border-radius: 6px;
@@ -118,16 +120,21 @@
     font: inherit;
     font-weight: 700;
   }
-  .servings button{ width: 44px; font-size: 1.25rem; line-height: 1; cursor: pointer; }
-  .servings button:hover{ border-color: var(--enlace); }
+  .servings button, .zoom button{ width: 44px; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+  .zoom #ajustarBtn{ width: auto; min-width: 108px; padding: 0 14px; font-size: 1rem; }
+  .mandos button:hover{ border-color: var(--enlace); }
+  .mandos button:disabled{ opacity: .4; cursor: default; border-color: var(--junta); }
   .servings input{ width: 68px; text-align: center; appearance: textfield; }
   .servings input::-webkit-inner-spin-button{ display: none; }
 
   /* La tabla, en la notación de Cooking for Engineers: solo líneas. Un hueco no
      tiene línea a la derecha, así que queda abierto hacia la acción que lo recoge. */
   .table-wrap{ overflow-x: auto; margin: 0 -20px; padding: 0 20px 10px; }
+  /* Todo va en em: el tamaño de letra de la tabla (--letra) es su zoom. Lo calcula
+     el script para que quepa entera entre los mandos y el panel de abajo. */
   table{
-    width: 100%;
+    width: var(--ancho-tabla, 100%);
+    font-size: var(--letra, .9375rem);
     border: 3px solid var(--linea);
     border-bottom-width: 1px;
     border-collapse: separate;
@@ -135,11 +142,10 @@
     background: var(--azulejo);
   }
   td{
-    min-width: 116px;
-    padding: 9px 12px;
+    min-width: 7.7em;
+    padding: .55em .75em;
     border: solid var(--linea);
     border-width: 0 2px 2px 0;
-    font-size: .9375rem;
     line-height: 1.35;
     text-align: center;
     vertical-align: middle;
@@ -147,9 +153,9 @@
   }
   td.ing{
     position: sticky;
-    left: 0;
+    left: -20px;   /* el margen de .table-wrap: si no, asoma texto por su izquierda */
     z-index: 1;
-    min-width: 136px;
+    min-width: 9em;
     background: var(--azulejo);
     text-align: left;
   }
@@ -157,7 +163,7 @@
   td.cook{ font-weight: 600; }
   td.final{ border-right: 0; font-weight: 700; }
   td.full{ border-right: 0; font-weight: 700; text-align: left; }
-  td.full > span{ display: inline-block; position: sticky; left: 12px; max-width: min(75ch, calc(100vw - 70px)); }
+  td.full > span{ display: inline-block; position: sticky; left: -8px; max-width: min(75ch, calc(100vw - 70px)); }
   td.gap{ min-width: 0; padding: 0; border-right: 0; }
   td[data-step]{ cursor: pointer; }
   .qty{ font-weight: 700; color: var(--enlace); }
@@ -179,7 +185,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px 20px;
-    padding: 16px max(20px, calc((100vw - 1240px) / 2)) calc(14px + env(safe-area-inset-bottom));
+    padding: 16px max(20px, calc((100vw - var(--ancho)) / 2)) calc(14px + env(safe-area-inset-bottom));
     background: var(--panel);
     color: #fff;
   }
@@ -188,7 +194,7 @@
   .paso{ max-height: 34vh; overflow-y: auto; }
   .paso p{ margin: 0; }
   .label{ font-size: .875rem; color: #c3cfe6; }
-  .paso .texto{ max-width: 90ch; font-weight: 700; line-height: 1.35; }
+  .paso .texto{ max-width: 130ch; font-weight: 700; line-height: 1.35; }
   .paso .texto + .texto{ margin-top: 4px; }
   .paso .entran{ margin-top: 4px; font-size: .9375rem; line-height: 1.35; color: var(--azafran); }
   .nav button{
@@ -207,12 +213,14 @@
 
   @media (max-width: 720px){
     .nav{ grid-template-columns: 1fr 1fr; padding-left: 16px; padding-right: 16px; }
+    .servings label{ max-width: 6.5em; line-height: 1.2; }
     .paso{ grid-column: 1 / -1; grid-row: 1; }
   }
   @media (prefers-reduced-motion: reduce){ *{ transition: none !important; } }
   @media print{
-    .nav, .back, .servings button{ display: none; }
+    .nav, .back, .zoom, .servings button{ display: none; }
     body{ padding: 0; }
+    table{ width: 100%; font-size: .8rem; }
     td.active, td.hecho, td.entra{ background: none; }
   }
 </style>
@@ -236,6 +244,7 @@
 </dl>
 <!-- FIN FICHA -->
 
+<div class="mandos">
 <!-- RACIONES -->
 <div class="servings">
   <label for="servingsInput">Comensales</label>
@@ -244,6 +253,12 @@
   <button type="button" id="plusBtn" aria-label="Más">+</button>
 </div>
 <!-- FIN RACIONES -->
+<div class="zoom" role="group" aria-label="Tamaño de la tabla">
+  <button type="button" id="alejarBtn" aria-label="Alejar">−</button>
+  <button type="button" id="ajustarBtn" title="Ajustar a la pantalla">Ajustada</button>
+  <button type="button" id="acercarBtn" aria-label="Acercar">+</button>
+</div>
+</div>
 
 <div class="table-wrap">
 <!-- TABLA -->
@@ -347,6 +362,15 @@
     p.textContent = texto;
     return p;
   }
+  function textosDe(paso){
+    const textos = celdas.filter(c => c.paso === paso).sort((a, b) => a.col - b.col || a.fila - b.fila)
+      .map(c => c.el.textContent.trim()).filter(t => t !== '—');
+    const entran = ingredientes.filter((_, fila) => entraEn[fila] === paso).map(el => el.textContent.trim());
+    return [
+      ...textos.map(t => linea('texto', t[0].toUpperCase() + t.slice(1))),
+      ...(entran.length ? [linea('entran', 'Entra: ' + entran.join(' + '))] : [])
+    ];
+  }
   function renderStep(mover){
     [...celdas, ...huecos].forEach(c => {
       c.el.classList.toggle('active', c.paso === current);
@@ -354,27 +378,88 @@
     });
     ingredientes.forEach((el, fila) => el.classList.toggle('entra', entraEn[fila] === current));
 
-    const activas = celdas.filter(c => c.paso === current).sort((a, b) => a.col - b.col || a.fila - b.fila);
-    const textos = activas.map(c => c.el.textContent.trim()).filter(t => t !== '—');
-    const entran = ingredientes.filter((_, fila) => entraEn[fila] === current).map(el => el.textContent.trim());
     $('stepLabel').textContent = `Paso ${current} de ${totalSteps}`;
-    $('stepText').replaceChildren(
-      ...textos.map(t => linea('texto', t[0].toUpperCase() + t.slice(1))),
-      ...(entran.length ? [linea('entran', 'Entra: ' + entran.join(' + '))] : [])
-    );
+    $('stepText').replaceChildren(...textosDe(current));
     $('avance').style.width = 100 * current / totalSteps + '%';
     $('prevBtn').disabled = current === 1;
     $('nextBtn').disabled = current === totalSteps;
-    document.body.style.setProperty('--alto-panel', nav.offsetHeight + 28 + 'px');
+    if (mover) encuadrar();
+  }
 
-    if (mover && activas.length){
-      const el = activas[0].el, r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-      const fijo = ingredientes.find(Boolean)?.offsetWidth ?? 0;
-      if (!el.classList.contains('full')) wrap.scrollLeft += r.left - w.left - fijo - 26;
-      const libre = innerHeight - nav.offsetHeight;
-      if (r.top < 12 || Math.min(r.bottom, r.top + 120) > libre) scrollBy(0, r.top - Math.max(12, libre / 4));
+  // --- tamaño de la tabla ---
+  // De serie, la letra más grande con la que la tabla cabe entera entre los mandos y
+  // el panel. Si ni con la más pequeña cabe a lo ancho (en un móvil), se ajusta solo
+  // la altura y se desplaza de lado. El zoom multiplica ese tamaño.
+  const tabla = document.querySelector('table'), mandos = document.querySelector('.mandos');
+  const LETRA_MIN = 9, LETRA_NORMAL = 13, LETRA_MAX = 19, MARGEN = 10;
+  let letra = 15, zoom = 1;
+  const libre = () => innerHeight - nav.offsetHeight;
+  // Lo primero que tiene que verse: los mandos o, en un móvil, directamente la tabla
+  const desdeArriba = () => matchMedia('(max-width: 720px)').matches ? tabla : mandos;
+  function ponerLetra(px, ancho){
+    tabla.style.setProperty('--letra', px + 'px');
+    tabla.style.setProperty('--ancho-tabla', ancho);
+  }
+  function mayorLetra(min, cabe){
+    let mejor = 0;
+    for (let px = min; px <= LETRA_MAX; px += .5){
+      ponerLetra(px, '100%');
+      if (!cabe()) break;
+      mejor = px;
+    }
+    return mejor;
+  }
+  function ajustar(){
+    // El panel mide siempre lo que su paso más largo: así no baila ni tapa de más
+    nav.style.minHeight = '';
+    let alto = 0;
+    for (let paso = 1; paso <= totalSteps; paso++){
+      $('stepText').replaceChildren(...textosDe(paso));
+      alto = Math.max(alto, nav.offsetHeight);
+    }
+    nav.style.minHeight = alto + 'px';
+    document.body.style.setProperty('--alto-panel', alto + 28 + 'px');
+
+    const hueco = libre() - 2 * MARGEN - (desdeArriba() === mandos ? mandos.offsetHeight + 14 : 0);
+    const alta = () => tabla.offsetHeight <= hueco;
+    const ancha = () => tabla.offsetWidth <= wrap.clientWidth - 40;
+    letra = mayorLetra(LETRA_MIN, () => alta() && ancha()) || mayorLetra(LETRA_MIN + 2, alta) || LETRA_NORMAL;
+    aplicarZoom();
+    renderStep(false);
+  }
+  function aplicarZoom(){
+    ponerLetra(letra, '100%');
+    if (zoom !== 1) ponerLetra(letra * zoom, tabla.offsetWidth * zoom + 'px');   // acerca sin recolocar el texto
+    $('ajustarBtn').textContent = zoom === 1 ? 'Ajustada' : Math.round(zoom * 100) + ' %';
+    $('alejarBtn').disabled = zoom <= .5;
+    $('acercarBtn').disabled = zoom >= 3;
+  }
+  function acercar(n){
+    zoom = n ? Math.min(3, Math.max(.5, Math.round((zoom + n * .25) * 4) / 4)) : 1;
+    aplicarZoom();
+    encuadrar();
+  }
+  function encuadrar(){
+    const t = tabla.getBoundingClientRect(), arriba = desdeArriba().getBoundingClientRect().top;
+    const activas = celdas.filter(c => c.paso === current && !c.el.classList.contains('full')).sort((a, b) => a.col - b.col);
+    const el = (activas.at(-1) ?? celdas.find(c => c.paso === current)).el;   // la que recoge a las demás
+    if (activas.length){
+      const fijo = (ingredientes.find(Boolean)?.offsetWidth ?? 0) + 10, w = wrap.getBoundingClientRect();
+      const desde = activas[0].el.getBoundingClientRect().left, r = el.getBoundingClientRect();
+      wrap.scrollLeft += (r.right - desde <= w.width - fijo - 20 ? desde : r.left) - w.left - fijo;
+    }
+    if (t.bottom - arriba <= libre() - MARGEN){                  // cabe entera: que se vea entera
+      if (arriba < 0 || t.bottom > libre()) scrollBy(0, arriba - MARGEN);
+    } else {                                                     // no cabe: el texto del paso, a la vista
+      const texto = document.createRange();
+      texto.selectNodeContents(el);
+      const r = texto.getBoundingClientRect();
+      if (r.top < MARGEN || r.bottom > libre() - MARGEN) scrollBy(0, (r.top + r.bottom - libre()) / 2);
     }
   }
+  $('alejarBtn').addEventListener('click', () => acercar(-1));
+  $('acercarBtn').addEventListener('click', () => acercar(1));
+  $('ajustarBtn').addEventListener('click', () => acercar(0));
   function irA(paso){
     const destino = Math.min(totalSteps, Math.max(1, paso));
     if (destino === current) return;
@@ -388,8 +473,13 @@
     if (e.target.tagName === 'INPUT') return;
     if (e.key === 'ArrowRight') irA(current + 1);
     if (e.key === 'ArrowLeft') irA(current - 1);
+    if (e.ctrlKey || e.metaKey) return;          // el zoom del navegador, para el navegador
+    if (e.key === '+') acercar(1);
+    if (e.key === '-') acercar(-1);
+    if (e.key === '0') acercar(0);
   });
-  addEventListener('resize', () => renderStep(false));
+  addEventListener('resize', ajustar);
+  document.fonts?.ready.then(ajustar);
 
   // --- cantidades ---
   function formatear(valor, decimales){
@@ -414,6 +504,7 @@
   $('plusBtn').addEventListener('click', () => sumar(1));
   $('servingsInput').addEventListener('input', renderServings);
   renderServings();
+  ajustar();
 
   // --- que no se apague la pantalla mientras se cocina ---
   async function mantenerPantalla(){

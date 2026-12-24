@@ -39,6 +39,11 @@ teclado o tocar una acción de la tabla. El paso actual se ilumina en amarillo y
 hecho queda en azul claro. Abajo tienes siempre el texto del paso y qué ingredientes
 entran, así que en el móvil no hace falta ir buscando por la tabla.
 
+**Tamaño.** La tabla se ajusta sola para que quepa entera en tu pantalla, sin que la
+barra de abajo tape nada. Con los botones `−` y `+` de la derecha (o esas teclas) te
+acercas y te alejas; el del medio, o la tecla `0`, la vuelve a ajustar. En un móvil no
+cabe a lo ancho: se desplaza de lado y sigue sola al paso actual.
+
 **Cantidades.** Se ajustan arriba, por comensales o, en algunas recetas, por unidades
 (las cookies van por número de galletas). Es una regla de tres: la sal, las especias y
 la levadura rara vez escalan igual, y los tiempos de cocción no cambian solos.
