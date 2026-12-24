@@ -72,6 +72,7 @@ Lo que no comprueba son los alérgenos: eso lo mira una persona.
 | `plantilla/receta-plantilla.html` | El diseño de todas las recetas y el punto de partida para una nueva |
 | `index.html` | El índice; la lista de recetas la escribe `construir.py` |
 | `scripts/imagenes.py` | Dibuja el logo, los iconos y las vistas previas |
+| `video/` | El código del vídeo de la cabecera: animación, música y voz |
 
 ## Lo siguiente
 
